@@ -1,0 +1,35 @@
+# Gradle
+.gradle/
+build/
+
+# Generated from upstream Paper by paperweight, never commit these
+/pineapple-server/build.gradle.kts
+/pineapple-server/src/minecraft
+/pineapple-api/build.gradle.kts
+/pineapple-checkstyle/build.gradle.kts
+/paper-server
+/paper-api
+/paper-api-generator
+/paper-checkstyle
+/.checkstyle
+
+# Test servers, worlds and logs
+/run
+/run-*/
+logs/
+*.log
+
+# IDEs and OS files
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+bin/
+out/
+.DS_Store
+*~
+__pycache__/
+
+!gradle/wrapper/gradle-wrapper.jar
