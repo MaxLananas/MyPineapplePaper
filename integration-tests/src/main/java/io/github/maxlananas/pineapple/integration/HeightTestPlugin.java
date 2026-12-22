@@ -15,6 +15,7 @@ public final class HeightTestPlugin extends JavaPlugin {
     static final String TALL_WORLD = "everest";
 
     private @Nullable World tallWorld;
+    private @Nullable BotScene bots;
 
     @Override
     public void onEnable() {
@@ -26,6 +27,8 @@ public final class HeightTestPlugin extends JavaPlugin {
             this.getLogger().severe("REFUSED " + ex.getMessage());
         }
         this.getServer().getPluginManager().registerEvents(new ClientScene(this), this);
+        this.bots = new BotScene(this);
+        this.getServer().getPluginManager().registerEvents(this.bots, this);
     }
 
     @Override
@@ -38,6 +41,7 @@ public final class HeightTestPlugin extends JavaPlugin {
             case "first" -> () -> new ServerChecks(this, world).first();
             case "second" -> () -> new ServerChecks(this, world).second();
             case "memory" -> () -> new MemoryReport(this).run();
+            case "bots" -> this.bots::report;
             default -> null;
         };
         if (phase == null) {

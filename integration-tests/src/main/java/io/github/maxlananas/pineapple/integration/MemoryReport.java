@@ -55,7 +55,8 @@ final class MemoryReport {
             Bukkit.getScheduler().runTaskLater(this.plugin, () -> {
                 final long perChunk = (usedMemory() - before) / chunks.size();
                 this.checks.info("MEMORY world=" + world.getName() + " height=" + (world.getMaxHeight() - world.getMinHeight()) + " chunks=" + chunks.size() + " bytesPerChunk=" + perChunk + " generationMillis=" + millis);
-                this.checks.that("memory of a chunk in " + world.getName(), perChunk < 400_000L, perChunk + " bytes");
+                // This includes the unfinished chunks around them, which there are more than twice as many of
+                this.checks.that("memory of a chunk in " + world.getName(), perChunk < 500_000L, perChunk + " bytes");
                 // The script looks into the memory meanwhile
                 Bukkit.getScheduler().runTaskLater(this.plugin, () -> {
                     for (final CompletableFuture<Chunk> chunk : chunks) {

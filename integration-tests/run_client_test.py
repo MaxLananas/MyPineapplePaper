@@ -26,6 +26,13 @@ VERSION = "26.3"
 PLAYER = "Climber"
 DISPLAY = ":99"
 SIZE = (960, 540)
+# How to get a picture without a graphics card, the first one that works is used
+GRAPHICS = {
+    "opengl through EGL": ("opengl", {"SDL_VIDEO_FORCE_EGL": "1", "LIBGL_ALWAYS_SOFTWARE": "1"}),
+    "opengl through GLX": ("opengl", {"LIBGL_ALWAYS_SOFTWARE": "1"}),
+    "vulkan": ("vulkan", {"LIBGL_ALWAYS_SOFTWARE": "1"}),
+}
+AGENT = {"User-Agent": "MyPineapplePaper tests (https://github.com/MaxLananas/MyPineapplePaper)"}
 OPTIONS = {
     "autoJump": "false",
     "chunkSectionFadeInTime": "0.0",
@@ -52,7 +59,7 @@ def download(url, path, sha1=None):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     for attempt in range(4):
         try:
-            with urllib.request.urlopen(url, timeout=60) as response, open(path + ".part", "wb") as handle:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=AGENT), timeout=60) as response, open(path + ".part", "wb") as handle:
                 shutil.copyfileobj(response, handle)
             if sha1 is not None and digest(path + ".part") != sha1:
                 raise OSError("wrong checksum of " + url)
@@ -113,19 +120,22 @@ class Client:
         with concurrent.futures.ThreadPoolExecutor(16) as pool:
             list(pool.map(lambda job: download(*job), jobs))
 
-    def start(self, port, log):
+    def start(self, graphics, log, server=None):
         game = os.path.join(self.directory, "game")
         os.makedirs(game, exist_ok=True)
         with open(os.path.join(game, "options.txt"), "w", encoding="utf-8") as handle:
             handle.writelines("%s:%s\n" % option for option in OPTIONS.items())
         java = os.path.join(os.environ["JAVA_HOME"], "bin", "java") if "JAVA_HOME" in os.environ else "java"
+        backend, variables = GRAPHICS[graphics]
         command = [
             java, "-Xmx3G", "--enable-native-access=ALL-UNNAMED", "-cp", os.pathsep.join(self.classpath), self.version["mainClass"],
             "--username", PLAYER, "--version", VERSION, "--gameDir", game, "--assetsDir", os.path.join(self.directory, "assets"),
             "--assetIndex", self.version["assetIndex"]["id"], "--uuid", "00000000000000000000000000000001", "--accessToken", "0", "--versionType", "release",
-            "--width", str(SIZE[0]), "--height", str(SIZE[1]), "--graphicsBackend", "opengl", "--quickPlayMultiplayer", "127.0.0.1:%d" % port,
+            "--width", str(SIZE[0]), "--height", str(SIZE[1]), "--graphicsBackend", backend,
         ]
-        environment = dict(os.environ, DISPLAY=DISPLAY, LIBGL_ALWAYS_SOFTWARE="1", SDL_VIDEODRIVER="x11")
+        if server:
+            command += ["--quickPlayMultiplayer", server]
+        environment = dict(os.environ, DISPLAY=DISPLAY, SDL_VIDEODRIVER="x11", **variables)
         self.process = subprocess.Popen(command, cwd=game, env=environment, stdout=log, stderr=subprocess.STDOUT)
 
     def stop(self):
@@ -140,6 +150,13 @@ class Client:
 
 def screen(*command):
     return subprocess.run(command, env=dict(os.environ, DISPLAY=DISPLAY), check=False, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True).stdout
+
+
+def start_screen():
+    """Starts a virtual screen with a window manager, which gives the client the keyboard."""
+    display = subprocess.Popen(["Xvfb", DISPLAY, "-screen", "0", "%dx%dx24" % SIZE, "+extension", "GLX", "-noreset"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    time.sleep(1)
+    return [display, subprocess.Popen(["openbox"], env=dict(os.environ, DISPLAY=DISPLAY), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)]
 
 
 def picture(logs, name, quality=45):
@@ -199,14 +216,12 @@ def main():
     client_log = os.path.join(arguments.logs, "vanilla-client.log")
     try:
         client = Client(os.path.join(arguments.work, "vanilla-" + VERSION))
-        helpers.append(subprocess.Popen(["Xvfb", DISPLAY, "-screen", "0", "%dx%dx24" % SIZE, "+extension", "GLX", "-noreset"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
-        time.sleep(1)
-        helpers.append(subprocess.Popen(["openbox"], env=dict(os.environ, DISPLAY=DISPLAY), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+        helpers = start_screen()
         server.start(arguments.logs)
         with open(client_log, "w", encoding="utf-8") as log:
             for visit, last in ((1, r"DONE client"), (2, r"DONE rejoin")):
                 begin = time.time()
-                client.start(25565, log)
+                client.start("opengl through EGL", log, "127.0.0.1:25565")
                 try:
                     server.wait_for(r"CLIENT joined %d" % visit, 240)
                 except AssertionError:

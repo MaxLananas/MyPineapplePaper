@@ -12,11 +12,13 @@ on:
       - "**.md"
       - "licenses/**"
       - "docs/**"
+      - ".github/workflows/client-smoke.yml"
   pull_request:
     paths-ignore:
       - "**.md"
       - "licenses/**"
       - "docs/**"
+      - ".github/workflows/client-smoke.yml"
   workflow_dispatch:
 
 permissions:
@@ -74,6 +76,12 @@ jobs:
           python3 integration-tests/run_server_tests.py --logs "$LOGS" --work run-ci/servers \
             --jar pineapple-server/build/libs/*paperclip*.jar --plugin integration-tests/build/libs/*.jar
 
+      - name: Simulated players
+        if: ${{ !cancelled() && steps.jar.outcome == 'success' }}
+        run: |
+          python3 integration-tests/run_bot_test.py --logs "$LOGS" --work run-ci/bots \
+            --jar pineapple-server/build/libs/*paperclip*.jar --plugin integration-tests/build/libs/*.jar
+
       # These take several minutes, so other commits have to ask for them with [full] in their message
       - name: Compare normal worlds with Paper
         if: >-
@@ -91,7 +99,7 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -qq --no-install-recommends \
-            xvfb openbox xdotool imagemagick webp libgl1 libglx-mesa0 libegl1 libegl-mesa0 libgl1-mesa-dri > /dev/null
+            xvfb openbox xdotool imagemagick webp libgl1 libglx-mesa0 libegl1 libegl-mesa0 libgl1-mesa-dri mesa-vulkan-drivers > /dev/null
 
       - name: Vanilla client test
         if: ${{ !cancelled() && steps.screen.outcome == 'success' }}

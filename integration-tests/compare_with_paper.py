@@ -20,7 +20,7 @@ import traceback
 import urllib.request
 import zlib
 
-from run_client_test import download
+from run_client_test import AGENT, download
 from server import Server
 
 BUILDS = "https://fill.papermc.io/v3/projects/paper/versions/26.3/builds"
@@ -29,7 +29,7 @@ RADIUS = 5
 
 
 def official_paper(directory, commit):
-    request = urllib.request.Request(BUILDS, headers={"User-Agent": "MyPineapplePaper tests (https://github.com/MaxLananas/MyPineapplePaper)"})
+    request = urllib.request.Request(BUILDS, headers=AGENT)
     with urllib.request.urlopen(request, timeout=60) as response:
         builds = json.load(response)
     build = next(build for build in builds if any(change["sha"].startswith(commit) for change in build["commits"]))

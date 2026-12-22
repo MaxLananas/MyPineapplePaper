@@ -114,7 +114,23 @@ def main():
         # The main world with the vanilla generator, and the largest range this server supports
         for name, world, y in (("tall-overworld", "{min-y: -64, max-y: 10239}", 8848), ("largest-overworld", "{min-y: -16384, max-y: 16383}", 16383)):
             overworld = server(name, tall_worlds="{'minecraft:overworld': %s}" % world)
+            if name == "tall-overworld":
+                # An existing world that becomes taller
+                overworld.configure("{}")
+                overworld.start(arguments.logs)
+                overworld.command("forceload add 0 0 79 79")
+                start = overworld.command("setblock 5 319 5 minecraft:gold_block")
+                overworld.wait_for(r"Changed the block at 5, 319, 5", 60, start)
+                start = overworld.command("setblock 5 320 5 minecraft:gold_block")
+                overworld.wait_for(r"That position is out of this world", 60, start)
+                overworld.stop()
+                overworld.configure("{'minecraft:overworld': %s}" % world)
             notes.append("%s, first start: %.1f s" % (name, overworld.start(arguments.logs)))
+            if name == "tall-overworld":
+                start = overworld.command("execute if block 5 319 5 minecraft:gold_block run say old block is still there")
+                overworld.wait_for(r"old block is still there", 60, start)
+                warnings = [line for line in overworld.lines if "/WARN]" in line and "heightmap" in line]
+                check("a normal world can become tall", not warnings, warnings[:2])
             overworld.wait_for(r"World world goes from Y", 5)
             overworld.command("forceload add 0 0")
             start = overworld.command("setblock 0 %d 0 minecraft:diamond_block" % y)

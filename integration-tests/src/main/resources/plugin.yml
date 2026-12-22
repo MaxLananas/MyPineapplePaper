@@ -6,7 +6,7 @@ description: Checks tall worlds from inside a running server. Not meant for real
 commands:
   heighttest:
     description: Runs one phase of the tests
-    usage: /heighttest <first|second|memory|client>
+    usage: /heighttest <first|second|memory|bots>
     permission: heighttests.run
 permissions:
   heighttests.run:
