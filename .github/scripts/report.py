@@ -5,6 +5,7 @@ GitHub Actions artifacts are not used in this repository, so this check run is
 where the versions, test totals and the interesting part of the logs end up.
 Usage: report.py <log directory> <job status>
 """
+import base64
 import glob
 import json
 import os
@@ -94,12 +95,26 @@ def main():
     body = "\n\n".join(text)
     if len(body) > LIMIT:
         body = body[:LIMIT] + "\n```\n(truncated)"
+    title = "%s, %d unit tests, %d failed" % (status, total, failed)
+    publish("report", "success" if status == "success" else "failure", title, "\n".join(summary)[:LIMIT], body)
+    for path in sorted(glob.glob(os.path.join(logs, "*.webp"))):
+        with open(path, "rb") as handle:
+            image = base64.b64encode(handle.read()).decode()
+        name = os.path.basename(path)
+        if len(image) <= LIMIT:
+            # Checks cannot hold files, but a small picture fits in as text
+            publish("screenshot " + name, "neutral", name, "Decode the text below with `base64 -d` to get this picture.", image)
+        else:
+            print("too large to publish:", name, len(image))
+
+
+def publish(name, conclusion, title, summary, text):
     payload = {
-        "name": "report",
+        "name": name,
         "head_sha": os.environ["GITHUB_SHA"],
         "status": "completed",
-        "conclusion": "success" if status == "success" else "failure",
-        "output": {"title": "%s, %d unit tests, %d failed" % (status, total, failed), "summary": "\n".join(summary)[:LIMIT], "text": body},
+        "conclusion": conclusion,
+        "output": {"title": title, "summary": summary, "text": text},
     }
     request = urllib.request.Request(
         "%s/repos/%s/check-runs" % (os.environ["GITHUB_API_URL"], os.environ["GITHUB_REPOSITORY"]),
@@ -111,7 +126,7 @@ def main():
         method="POST",
     )
     with urllib.request.urlopen(request) as response:
-        print("report published:", json.load(response)["html_url"])
+        print("published:", json.load(response)["html_url"])
 
 
 if __name__ == "__main__":
