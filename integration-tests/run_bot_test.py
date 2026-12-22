@@ -33,6 +33,9 @@ def main():
     # Hidden ores are filled in later, which must not mix up the order of chunks and window moves
     with open(os.path.join(server.directory, "config", "paper-world-defaults.yml"), "w", encoding="utf-8") as handle:
         handle.write("anticheat:\n  anti-xray:\n    enabled: true\n    engine-mode: 2\n    max-block-height: 2000\n")
+    # The bots climb 100 blocks per second, which is not what this is about
+    with open(os.path.join(server.directory, "spigot.yml"), "w", encoding="utf-8") as handle:
+        handle.write("settings:\n  moved-too-quickly-multiplier: 100.0\n")
     try:
         server.start(arguments.logs)
         jars = glob.glob(os.path.join(server.directory, "versions", "*", "*.jar")) + glob.glob(os.path.join(server.directory, "libraries", "**", "*.jar"), recursive=True)
@@ -52,7 +55,7 @@ def main():
                 log.write(line)
                 match = re.match(r"BOT (\S+) (.*)", line)
                 if match:
-                    clients[match.group(1)] = dict(entry.split("=", 1) for entry in match.group(2).split(" ", 7))
+                    clients[match.group(1)] = dict(entry.split("=", 1) for entry in match.group(2).split(" ", 8))
                 if line.startswith("FAILED"):
                     results.append((line.strip()[:500], False, ""))
                 if line.strip() in ("HOLD", "TIMEOUT"):
@@ -74,6 +77,7 @@ def main():
         results.append(("no errors in the server log", not problems, "; ".join(problems[:5])))
         notes.append("%d chunks and %d MB sent" % (sum(int(client["chunks"]) for client in clients.values()), sum(int(client["megabytes"]) for client in clients.values())))
         notes += [line.split("INFO ")[-1] for line in server.lines[start:end] if "INFO LOAD" in line]
+        notes.append("bots put back by the server: %d times" % sum(int(client["correctedMoves"]) for client in clients.values()))
         notes.append("warnings that the server cannot keep up: %d" % sum("Can't keep up" in line for line in server.lines))
         bots.stdin.write("\n")
         bots.stdin.flush()

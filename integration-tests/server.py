@@ -23,6 +23,7 @@ class Server:
         self.configure(tall_worlds)
         settings = {
             "online-mode": "false",
+            "white-list": "false",
             "level-seed": "pineapple",
             "view-distance": "8",
             "simulation-distance": "6",

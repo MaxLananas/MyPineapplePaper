@@ -12,13 +12,11 @@ on:
       - "**.md"
       - "licenses/**"
       - "docs/**"
-      - ".github/workflows/client-smoke.yml"
   pull_request:
     paths-ignore:
       - "**.md"
       - "licenses/**"
       - "docs/**"
-      - ".github/workflows/client-smoke.yml"
   workflow_dispatch:
 
 permissions:

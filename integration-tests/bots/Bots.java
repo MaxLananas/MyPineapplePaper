@@ -8,6 +8,7 @@ import io.netty.channel.SimpleChannelInboundHandler;
 import io.netty.channel.nio.NioIoHandler;
 import io.netty.channel.socket.nio.NioSocketChannel;
 import io.netty.handler.codec.ByteToMessageCodec;
+import java.io.PrintStream;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -101,6 +102,9 @@ public final class Bots {
     static final int VIEW_DISTANCE = 8;
     static final String TALL_WORLD = "minecraft:everest";
 
+    // The server jar sends System.out to its log
+    static final PrintStream OUT = System.out;
+
     static RegistryAccess registries;
 
     public static void main(final String[] args) throws Exception {
@@ -129,9 +133,9 @@ public final class Bots {
         }
         final boolean finished = done.await(400, TimeUnit.SECONDS);
         for (final Bot bot : bots) {
-            System.out.println("BOT " + bot);
+            OUT.println("BOT " + bot);
         }
-        System.out.println(finished ? "HOLD" : "TIMEOUT");
+        OUT.println(finished ? "HOLD" : "TIMEOUT");
         // The script compares with what the server says before it lets the bots go
         System.in.read();
         group.shutdownGracefully().sync();
@@ -181,6 +185,7 @@ public final class Bots {
         PositionMoveRotation position = new PositionMoveRotation(Vec3.ZERO, Vec3.ZERO, 0.0f, 0.0f);
         double altitude;
         int windowMoves;
+        int correctedMoves;
         int chunks;
         int checkedColumns;
         int blockChanges;
@@ -204,7 +209,7 @@ public final class Bots {
         void fail(final String text) {
             if (this.problem == null) {
                 this.problem = text;
-                System.out.println("FAILED " + this.name + ": " + text);
+                OUT.println("FAILED " + this.name + ": " + text);
                 this.finish();
             }
         }
@@ -218,7 +223,7 @@ public final class Bots {
 
         @Override
         public void exceptionCaught(final ChannelHandlerContext ctx, final Throwable cause) {
-            cause.printStackTrace(System.out);
+            cause.printStackTrace(OUT);
             this.fail(cause.toString());
             ctx.close();
         }
@@ -299,12 +304,14 @@ public final class Bots {
             final Vec3 now = this.position.position();
             if (packet.relatives().contains(Relative.Y)) {
                 this.windowMoves += now.y == before ? 0 : 1;
+            } else if (this.positioned) {
+                // The server puts players back if it is too slow to follow
+                this.correctedMoves++;
+                this.altitude += now.y - before;
             } else {
                 this.altitude = this.tall ? START : now.y;
-                if (!this.positioned) {
-                    ctx.write(new ServerboundPlayerLoadedPacket());
-                }
                 this.positioned = true;
+                ctx.write(new ServerboundPlayerLoadedPacket());
             }
             ctx.writeAndFlush(new ServerboundAcceptTeleportationPacket(packet.id(), now.x, now.y, now.z, this.position.yRot(), this.position.xRot()));
         }
@@ -383,7 +390,7 @@ public final class Bots {
 
         @Override
         public String toString() {
-            return this.name + " altitude=" + this.altitude + " clientY=" + this.position.position().y + " windowMoves=" + this.windowMoves + " chunks=" + this.chunks
+            return this.name + " altitude=" + this.altitude + " clientY=" + this.position.position().y + " windowMoves=" + this.windowMoves + " correctedMoves=" + this.correctedMoves + " chunks=" + this.chunks
                 + " checkedColumns=" + this.checkedColumns + " blockChanges=" + this.blockChanges + " megabytes=" + (this.codec.bytes >> 20) + " problem=" + this.problem;
         }
     }

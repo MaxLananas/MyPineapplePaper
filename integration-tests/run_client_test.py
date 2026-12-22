@@ -238,8 +238,9 @@ def main():
                 results.append((match.group(2), match.group(1) == "PASS", ""))
         results.append(("no errors in the server log", not server.problems(), "; ".join(server.problems()[:5])))
         with open(client_log, encoding="utf-8", errors="replace") as log:
-            errors = [line.strip() for line in log if re.search(r"Exception|Failed to (decode|handle)|Disconnect|Ignoring heightmap|disconnect", line) and "Sound" not in line]
-        errors = [line for line in errors if not re.search(r"401|authenti|yggdrasil|Realms|profile|telemetry|user properties|InvalidCredentials|MinecraftClientHttpException", line, re.I)]
+            errors = [line.strip() for line in log if re.search(r"Exception|/(ERROR|FATAL)\]|Ignoring heightmap|disconnect", line, re.I)]
+        # The test machine has no sound card, no voice and no Minecraft account
+        errors = [line for line in errors if not re.search(r"ALSA|OpenAL|SoundSystem|narrator|flite|401|authenti|authoriz|Realms|user properties|InvalidCredentials|MinecraftClientHttpException", line, re.I)]
         results.append(("no errors in the client log", not errors, "; ".join(errors[:5])))
         server.stop()
     except Exception as ex:  # pylint: disable=broad-except

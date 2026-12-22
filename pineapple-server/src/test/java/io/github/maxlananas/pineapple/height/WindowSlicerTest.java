@@ -148,7 +148,7 @@ class WindowSlicerTest {
 
         final LevelChunkSection[] client = readLikeAClient(containers, sliced);
         final int player = window.toClientBlock(y) + 2032 >> 4;
-        for (int index = player - 20; index <= player + 20; index++) {
+        for (int index = Math.max(player - 20, -window.firstSectionIndex()); index <= player + 20; index++) {
             assertSame(world[window.firstSectionIndex() + index].getBlockState(1, 2, 3), client[index].getBlockState(1, 2, 3), "sections around the player are complete");
         }
     }
