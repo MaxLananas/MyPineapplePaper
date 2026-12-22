@@ -41,12 +41,32 @@ def interesting(text):
     """Keep compiler/patch/test errors with a little context, drop the noise."""
     lines = text.splitlines()
     keep = set()
-    marker = re.compile(r"error:|FAILED|FAILURE|Exception|Caused by|What went wrong|rejected|patch does not apply|Failed to", re.I)
+    marker = re.compile(r"error:|\[ERROR\]|FAILED|FAILURE|Exception|Caused by|What went wrong|rejected|patch does not apply|Failed to", re.I)
     for index, line in enumerate(lines):
+        if line.startswith("\tat ") or "warning:" in line:
+            continue
         if marker.search(line):
             keep.update(range(max(0, index - 2), min(len(lines), index + 8)))
-    picked = [lines[index] for index in sorted(keep)]
+    picked = [lines[index] for index in sorted(keep) if not lines[index].startswith("\tat ")]
     return "\n".join(picked)
+
+
+def rejected_hunks(text):
+    """Show what the sources look like where a patch did not fit."""
+    result = []
+    target = None
+    for line in text.splitlines():
+        match = re.search(r"Patching: (\S+)", line)
+        if match:
+            target = match.group(1)
+        match = re.search(r"FAILURE: @@ -(\d+),(\d+)", line)
+        if match and target:
+            for path in glob.glob("*-server/src/minecraft/*/" + target):
+                with open(path, encoding="utf-8", errors="replace") as handle:
+                    lines = handle.read().splitlines()
+                start = max(0, int(match.group(1)) - 4)
+                result.append("%s:%d\n%s" % (target, start + 1, "\n".join(lines[start:start + int(match.group(2)) + 8])))
+    return "\n\n".join(result)
 
 
 def main():
@@ -64,6 +84,9 @@ def main():
             content = handle.read()
         name = os.path.basename(path)
         if status != "success":
+            hunks = rejected_hunks(content)
+            if hunks:
+                text.append("## Sources around rejected hunks\n```java\n%s\n```" % hunks[:12000])
             errors = interesting(content)
             if errors:
                 text.append("## %s: errors\n```\n%s\n```" % (name, errors[:26000]))
