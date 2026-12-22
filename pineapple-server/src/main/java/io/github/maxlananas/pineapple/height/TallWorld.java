@@ -105,6 +105,16 @@ public final class TallWorld {
         return next == offset ? current : new HeightWindow(this, next);
     }
 
+    /**
+     * Where players usually are inside a window.
+     *
+     * @param offset the offset of the window
+     * @return the client's Y
+     */
+    int usualHeight(final int offset) {
+        return offset == 0 ? this.target >> 1 : offset > 0 ? this.target : -this.target;
+    }
+
     private int idealOffset(final int y) {
         // Low altitudes keep the unshifted window, so the client shows the true Y there
         final int unshifted = this.far - HORIZON_MARGIN;

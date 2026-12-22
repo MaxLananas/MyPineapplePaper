@@ -21,7 +21,7 @@
              upgradeData,
 -            heightmaps,
 +            // Pineapple start - tall worlds - these count from the bottom of the world, which may have moved since the chunk was saved
-+            sameBottom ? heightmaps : new EnumMap<>(Heightmap.Types.class),
++            sameBottom ? io.github.maxlananas.pineapple.height.TallChunks.usableHeightmaps(levelHeight, heightmaps) : new EnumMap<>(Heightmap.Types.class),
              packedTicks,
 -            postProcessingSections,
 +            sameBottom ? postProcessingSections : new ShortList[0],

@@ -1,6 +1,7 @@
 package io.github.maxlananas.pineapple.height;
 
 import ca.spottedleaf.moonrise.patches.starlight.light.SWMRNibbleArray;
+import java.util.Map;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ZeroBitStorage;
@@ -13,6 +14,7 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.chunk.PalettedContainer;
 import net.minecraft.world.level.chunk.PalettedContainerRO;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseSettings;
 import org.bukkit.craftbukkit.generator.CustomWorldChunkManager;
@@ -74,6 +76,21 @@ public final class TallChunks {
             }
         }
         return new Sections(chunk.getMinSectionY(), chunk.getMaxSectionY());
+    }
+
+    /**
+     * Leaves out the heightmaps of a chunk that was saved before its world became taller. They are calculated again.
+     *
+     * @param level the world
+     * @param saved the saved heightmaps
+     * @return the heightmaps that fit the world
+     */
+    public static Map<Heightmap.Types, long[]> usableHeightmaps(final LevelHeightAccessor level, final Map<Heightmap.Types, long[]> saved) {
+        if (!HeightRange.fitsClient(level.getMinY(), level.getHeight())) {
+            final int length = WindowSlicer.heightmapLongs(level.getHeight());
+            saved.values().removeIf(heights -> heights.length != length);
+        }
+        return saved;
     }
 
     /**

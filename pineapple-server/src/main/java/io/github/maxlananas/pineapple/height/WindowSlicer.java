@@ -10,9 +10,12 @@ import java.util.List;
 public final class WindowSlicer {
 
     /**
-     * Most bytes a vanilla client accepts for the sections of one chunk.
+     * Most bytes that are sent for the sections of one chunk.
+     *
+     * <p>A packet can have 2 MiB after compression. Random blocks hardly get smaller, and the light of a full window takes
+     * up to 1 MiB, so this is what is left with some room for block entities. Ordinary chunks are far below.</p>
      */
-    public static final int MAX_CHUNK_BYTES = 2097152;
+    public static final int MAX_CHUNK_BYTES = 1_000_000;
 
     private static final int COLUMNS = 16 * 16;
     // Each section starts with its number of blocks and fluids, as shorts
@@ -44,7 +47,7 @@ public final class WindowSlicer {
         final long sourceMask = (1L << sourceBits) - 1L;
         final int shift = range.minY() - window.offset() - view.minY();
 
-        final long[] result = new long[(COLUMNS + targetPerLong - 1) / targetPerLong];
+        final long[] result = new long[heightmapLongs(view.height())];
         for (int column = 0; column < COLUMNS; column++) {
             final int height = (int) (heights[column / sourcePerLong] >>> (column % sourcePerLong * sourceBits) & sourceMask);
             // 0 is a column without any block
@@ -52,6 +55,11 @@ public final class WindowSlicer {
             result[column / targetPerLong] |= clientHeight << (column % targetPerLong * targetBits);
         }
         return result;
+    }
+
+    static int heightmapLongs(final int height) {
+        final int perLong = Long.SIZE / bitsFor(height);
+        return (COLUMNS + perLong - 1) / perLong;
     }
 
     private static int bitsFor(final int height) {
@@ -94,10 +102,11 @@ public final class WindowSlicer {
         }
 
         // A client drops the connection above the limit. Losing the sections farthest away from the player is better.
+        final int middle = window.world().usualHeight(window.offset()) - window.world().view().minY() >> 4;
         int from = 0;
         int to = count;
         while (size > MAX_CHUNK_BYTES) {
-            final int dropped = first + (to - (count >> 1) > (count >> 1) - from ? --to : from++);
+            final int dropped = first + (to - middle > middle - from ? --to : from++);
             if (dropped >= 0 && dropped < worldSections) {
                 size += below.length - (ends[dropped] - start(ends, dropped));
             }

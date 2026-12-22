@@ -125,8 +125,9 @@ class WindowSlicerTest {
         assertSame(Blocks.DIAMOND_BLOCK, readLikeAClient(containers, WindowSlicer.sections(write(world), higher))[clientY + 2032 >> 4].getBlockState(3, clientY & 15, 5).getBlock());
     }
 
-    @Test
-    void worstChunkStillFitsIntoAPacket() {
+    @ParameterizedTest
+    @ValueSource(ints = {64, 5000, 8848})
+    void worstChunkStillFitsIntoAPacket(final int y) {
         final PalettedContainerFactory containers = containers();
         final LevelChunkSection[] world = emptySections(containers);
         final Random random = new Random(0);
@@ -139,12 +140,14 @@ class WindowSlicerTest {
                 section.setNoiseBiome(quart & 3, quart >> 2 & 3, quart >> 4, biomes.get(random.nextInt(biomes.size())));
             }
         }
-        final HeightWindow window = EVEREST.windowAt(5000);
+        final HeightWindow window = EVEREST.windowAt(y);
         final byte[] sliced = WindowSlicer.sections(write(world), window);
         assertTrue(sliced.length <= WindowSlicer.MAX_CHUNK_BYTES, sliced.length + " bytes");
+        // Together with the light of all sections, even if nothing can be compressed
+        assertTrue(sliced.length + 2 * 256 * 2048 < 1 << 21);
 
         final LevelChunkSection[] client = readLikeAClient(containers, sliced);
-        final int player = window.toClientBlock(5000) + 2032 >> 4;
+        final int player = window.toClientBlock(y) + 2032 >> 4;
         for (int index = player - 20; index <= player + 20; index++) {
             assertSame(world[window.firstSectionIndex() + index].getBlockState(1, 2, 3), client[index].getBlockState(1, 2, 3), "sections around the player are complete");
         }
