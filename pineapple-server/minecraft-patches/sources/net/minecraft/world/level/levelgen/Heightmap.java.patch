@@ -1,15 +1,21 @@
 --- a/net/minecraft/world/level/levelgen/Heightmap.java
 +++ b/net/minecraft/world/level/levelgen/Heightmap.java
-@@ -58,6 +_,12 @@
-                 allHeightmaps.add(chunk.getOrCreateHeightmapUnprimed(type));
-             }
- 
-+            // Pineapple start - tall worlds - without sections there are no blocks either
-+            if (!chunk.pineapple$hasSections()) {
-+                return;
-+            }
-+            // Pineapple end - tall worlds
-+
-             List<Heightmap> remainingHeightmaps = new ObjectArrayList(size);
-             int highestSectionPosition = chunk.getHighestSectionPosition() + 16;
-             BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+@@@ -58,7 -58,13 +58,17 @@@ public class Heightmap 
+                  allHeightmaps.add(chunk.getOrCreateHeightmapUnprimed(type));
+              }
+  
+++<<<<<<< Updated upstream
+ +            List<Heightmap> remainingHeightmaps = new ObjectArrayList<>(size);
+++=======
++             // Pineapple start - tall worlds - without sections there are no blocks either
++             if (!chunk.pineapple$hasSections()) {
++                 return;
++             }
++             // Pineapple end - tall worlds
++ 
+ -            List<Heightmap> remainingHeightmaps = new ObjectArrayList(size);
+++            List<Heightmap> remainingHeightmaps = new ObjectArrayList<>(size);
+++>>>>>>> Stashed changes
+              int highestSectionPosition = chunk.getHighestSectionPosition() + 16;
+              BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+  
