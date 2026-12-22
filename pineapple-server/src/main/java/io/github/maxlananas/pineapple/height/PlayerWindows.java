@@ -7,7 +7,12 @@ import ca.spottedleaf.moonrise.patches.chunk_system.player.RegionizedPlayerChunk
 import io.netty.channel.Channel;
 import io.papermc.paper.event.packet.PlayerChunkLoadEvent;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBundlePacket;
@@ -24,6 +29,9 @@ import net.minecraft.server.waypoints.ServerWaypointManager;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.PositionPath;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import org.bukkit.craftbukkit.CraftChunk;
 import org.jspecify.annotations.Nullable;
 
@@ -68,6 +76,28 @@ public final class PlayerWindows {
                 move(player, heights, current, next);
             }
         }
+    }
+
+    /**
+     * Suggests the coordinates a player looks at. Clients normally do this on their own, but do not know the true altitude.
+     *
+     * @param entity the entity that types a command
+     * @param exact  whether to suggest a position instead of a block
+     * @return the suggested coordinates
+     */
+    public static Collection<SharedSuggestionProvider.TextCoordinates> suggestCoordinates(final @Nullable Entity entity, final boolean exact) {
+        if (entity instanceof final ServerPlayer player && player.pick(player.blockInteractionRange(), 1.0f, false) instanceof final BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK) {
+            final Vec3 position = hit.getLocation();
+            final BlockPos block = hit.getBlockPos();
+            return Set.of(exact
+                ? new SharedSuggestionProvider.TextCoordinates(format(position.x), format(position.y), format(position.z))
+                : new SharedSuggestionProvider.TextCoordinates(Integer.toString(block.getX()), Integer.toString(block.getY()), Integer.toString(block.getZ())));
+        }
+        return Set.of(SharedSuggestionProvider.TextCoordinates.DEFAULT_GLOBAL);
+    }
+
+    private static String format(final double coordinate) {
+        return String.format(Locale.ROOT, "%.2f", coordinate);
     }
 
     private static void move(final ServerPlayer player, final ClientHeights heights, final HeightWindow current, final HeightWindow next) {
