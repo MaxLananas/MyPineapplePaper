@@ -1,0 +1,11 @@
+--- a/net/minecraft/network/protocol/game/ClientboundEntityPositionSyncPacket.java
++++ b/net/minecraft/network/protocol/game/ClientboundEntityPositionSyncPacket.java
+@@ -12,7 +_,7 @@
+     public static final StreamCodec<FriendlyByteBuf, ClientboundEntityPositionSyncPacket> STREAM_CODEC = StreamCodec.composite(
+         ByteBufCodecs.VAR_INT,
+         ClientboundEntityPositionSyncPacket::id,
+-        PositionPath.STREAM_CODEC,
++        PositionPath.STREAM_CODEC.map(java.util.function.Function.identity(), io.github.maxlananas.pineapple.height.HeightWire::toClient), // Pineapple - tall worlds
+         ClientboundEntityPositionSyncPacket::position,
+         ByteBufCodecs.FLOAT,
+         ClientboundEntityPositionSyncPacket::yRot,

@@ -1,9 +1,6 @@
 --- a/net/minecraft/network/protocol/game/ClientboundChunksBiomesPacket.java
 +++ b/net/minecraft/network/protocol/game/ClientboundChunksBiomesPacket.java
-@@ -38,7 +_,7 @@
-             ChunkPos.STREAM_CODEC,
-             ClientboundChunksBiomesPacket.ChunkBiomeData::pos,
-             ByteBufCodecs.byteArray(2097152),
+@@ -41,4 +_,4 @@
 -            ClientboundChunksBiomesPacket.ChunkBiomeData::buffer,
 +            data -> io.github.maxlananas.pineapple.height.HeightWire.biomesToClient(data.buffer), // Pineapple - tall worlds
              ClientboundChunksBiomesPacket.ChunkBiomeData::new

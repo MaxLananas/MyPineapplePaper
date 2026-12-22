@@ -21,6 +21,8 @@ import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
 import net.minecraft.network.protocol.game.ClientboundSectionBlocksUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundTeleportEntityPacket;
 import net.minecraft.world.entity.PositionMoveRotation;
+import net.minecraft.world.entity.PositionPath;
+import net.minecraft.world.entity.PositionStep;
 import net.minecraft.world.entity.Relative;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
@@ -197,6 +199,22 @@ public final class HeightWire {
     private static Vec3 toWorld(final Vec3 position) {
         final HeightWindow window = inbound();
         return window == null ? position : new Vec3(position.x, window.toWorld(position.y), position.z);
+    }
+
+    /**
+     * Converts the way an entity takes to the client's.
+     *
+     * @param path the true positions
+     * @return the client's positions
+     */
+    public static PositionPath toClient(final PositionPath path) {
+        if (outbound() == null) {
+            return path;
+        }
+        return switch (path) {
+            case PositionPath.Linear(final Vec3 end) -> PositionPath.of(toClient(end));
+            case final PositionPath.Stepped stepped -> PositionPath.stepped(stepped.steps().stream().map(step -> new PositionStep(toClient(step.position()), step.tickOffset())).toList());
+        };
     }
 
     /**

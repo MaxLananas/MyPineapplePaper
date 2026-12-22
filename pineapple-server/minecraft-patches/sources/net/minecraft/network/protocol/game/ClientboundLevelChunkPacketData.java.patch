@@ -1,14 +1,12 @@
 --- a/net/minecraft/network/protocol/game/ClientboundLevelChunkPacketData.java
 +++ b/net/minecraft/network/protocol/game/ClientboundLevelChunkPacketData.java
-@@ -30,12 +_,14 @@
-     );
-     private static final int TWO_MEGABYTES = 2097152; // Paper - diff on change - if this changes, update PacketEncoder
+@@ -32,3 +_,4 @@
      public static final StreamCodec<RegistryFriendlyByteBuf, ClientboundLevelChunkPacketData> STREAM_CODEC = StreamCodec.composite(
 +        // Pineapple start - tall worlds
          HEIGHTMAPS_STREAM_CODEC,
 -        p -> p.heightmaps,
 +        p -> io.github.maxlananas.pineapple.height.HeightWire.heightmapsToClient(p.heightmaps),
-         ByteBufCodecs.byteArray(2097152),
+@@ -36,6 +_,7 @@
 -        p -> p.buffer,
 +        p -> io.github.maxlananas.pineapple.height.HeightWire.sectionsToClient(p.buffer),
          ClientboundLevelChunkPacketData.BlockEntityInfo.STREAM_CODEC.apply(ByteBufCodecs.list()),
