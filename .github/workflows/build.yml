@@ -57,26 +57,35 @@ jobs:
           set -o pipefail
           ./gradlew applyAllPatches --stacktrace 2>&1 | tee "$LOGS/patches.log"
 
-      - name: Build and test
+      - name: Build the server
+        id: jar
         run: |
           set -o pipefail
-          ./gradlew build createPaperclipJar --stacktrace 2>&1 | tee "$LOGS/build.log"
+          ./gradlew createPaperclipJar :integration-tests:jar --stacktrace 2>&1 | tee "$LOGS/build.log"
+
+      - name: Unit tests and code style
+        run: |
+          set -o pipefail
+          ./gradlew build --continue --stacktrace 2>&1 | tee "$LOGS/check.log"
 
       - name: Server tests
+        if: ${{ !cancelled() && steps.jar.outcome == 'success' }}
         run: |
           python3 integration-tests/run_server_tests.py --logs "$LOGS" --work run-ci/servers \
             --jar pineapple-server/build/libs/*paperclip*.jar --plugin integration-tests/build/libs/*.jar
 
       # Takes several minutes, so other commits have to ask for it with [client] in their message
       - name: Install a virtual screen
-        if: ${{ github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main' || contains(github.event.head_commit.message, '[client]') }}
+        if: >-
+          ${{ !cancelled() && steps.jar.outcome == 'success' && (github.event_name == 'workflow_dispatch'
+          || github.ref == 'refs/heads/main' || contains(github.event.head_commit.message, '[client]')) }}
         id: screen
         run: |
           sudo apt-get update -qq
           sudo apt-get install -qq --no-install-recommends xvfb openbox xdotool imagemagick webp libgl1-mesa-dri libgl1 libegl1 > /dev/null
 
       - name: Vanilla client test
-        if: ${{ steps.screen.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.screen.outcome == 'success' }}
         run: |
           python3 integration-tests/run_client_test.py --logs "$LOGS" --work run-ci/client \
             --jar pineapple-server/build/libs/*paperclip*.jar --plugin integration-tests/build/libs/*.jar

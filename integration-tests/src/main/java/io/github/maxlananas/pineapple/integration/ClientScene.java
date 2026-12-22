@@ -9,6 +9,8 @@ import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
+import org.bukkit.entity.HumanEntity;
+import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -50,7 +52,7 @@ final class ClientScene implements Listener {
         this.checks = new Checks(plugin.getLogger(), "client");
     }
 
-    private static boolean isClient(final org.bukkit.entity.HumanEntity player) {
+    private static boolean isClient(final HumanEntity player) {
         return player.getName().equals(CLIENT);
     }
 
@@ -126,7 +128,7 @@ final class ClientScene implements Listener {
         this.plugin.getLogger().info("INPUT " + keys);
     }
 
-    private void plan(final org.bukkit.entity.Player player, final World tall) {
+    private void plan(final Player player, final World tall) {
         tall.setTime(6000);
         Bukkit.getWorlds().getFirst().setTime(6000);
         final Block platform = (x, z) -> tall.getBlockAt(x, HIGH - 1, z).setType((x + z & 1) == 0 ? Material.DIAMOND_BLOCK : Material.GOLD_BLOCK);
