@@ -65,7 +65,6 @@ subprojects {
 
     dependencies {
         "checkstyle"(project(":pineapple-checkstyle"))
-        "testRuntimeOnly"("org.junit.platform:junit-platform-launcher")
     }
 
     tasks.withType<AbstractArchiveTask>().configureEach {
