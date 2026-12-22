@@ -1,0 +1,57 @@
+name: Client smoke test
+
+# Temporary: finds out how the vanilla client gets a picture on a runner without a graphics card
+on:
+  push:
+    paths:
+      - ".github/workflows/client-smoke.yml"
+
+permissions:
+  contents: read
+  checks: write
+
+concurrency:
+  group: smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+      LOGS: ${{ github.workspace }}/run-ci/logs
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 25
+      - run: |
+          mkdir -p "$LOGS"
+          sudo apt-get update -qq
+          sudo apt-get install -qq --no-install-recommends \
+            xvfb openbox xdotool imagemagick webp libgl1 libglx-mesa0 libegl1 libegl-mesa0 libgl1-mesa-dri mesa-vulkan-drivers mesa-utils vulkan-tools > /dev/null
+      - run: |
+          cat > smoke.py <<'PY'
+          import os, re, subprocess, sys, time
+          sys.path.insert(0, "integration-tests")
+          import run_client_test as test
+          logs = os.environ["LOGS"]
+          helpers = test.start_screen()
+          with open(os.path.join(logs, "a-system.log"), "w") as log:
+              for command in (["cat", "/etc/os-release"], ["glxinfo", "-B"], ["eglinfo", "-B"], ["vulkaninfo", "--summary"]):
+                  log.write("$ %s\n%s\n" % (" ".join(command), test.screen(*command)[:3000]))
+          client = test.Client("run-ci/client")
+          for name in test.GRAPHICS:
+              path = os.path.join(logs, name.replace(" ", "-") + ".log")
+              with open(path, "w") as log:
+                  client.start(name, log)
+                  time.sleep(45)
+                  test.picture(logs, name.replace(" ", "-"))
+                  print(name, "running" if client.process.poll() is None else "stopped")
+                  client.stop()
+          PY
+          python3 smoke.py
+      - if: always()
+        run: python3 .github/scripts/report.py "$LOGS" failure
