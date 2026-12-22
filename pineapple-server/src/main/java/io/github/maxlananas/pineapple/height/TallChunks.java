@@ -5,6 +5,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ZeroBitStorage;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.ChunkAccess;
@@ -23,6 +24,25 @@ import org.jspecify.annotations.Nullable;
 public final class TallChunks {
 
     private TallChunks() {
+    }
+
+    /**
+     * Whether a chunk can be created without any sections until something needs them.
+     *
+     * @param level    the world
+     * @param sections the sections the chunk is created with
+     * @return {@code true} if there are none, and creating all of them would be expensive
+     */
+    public static boolean canWaitForSections(final LevelHeightAccessor level, final @Nullable LevelChunkSection[] sections) {
+        if (HeightRange.fitsClient(level.getMinY(), level.getHeight())) {
+            return false;
+        }
+        for (final LevelChunkSection section : sections) {
+            if (section != null) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**

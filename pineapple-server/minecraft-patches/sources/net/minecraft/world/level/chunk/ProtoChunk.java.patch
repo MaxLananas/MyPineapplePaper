@@ -1,0 +1,18 @@
+--- a/net/minecraft/world/level/chunk/ProtoChunk.java
++++ b/net/minecraft/world/level/chunk/ProtoChunk.java
+@@ -59,6 +_,7 @@
+     public BlockState moonrise$getBlock(final int x, final int y, final int z) {
+         final int sectionY = (y >> 4) - this.minSection;
+ 
++        this.pineapple$createSections(); // Pineapple - tall worlds
+         final LevelChunkSection[] sections = this.sections;
+         if (sectionY < 0 || sectionY >= sections.length) {
+             return VOID_AIR_BLOCKSTATE;
+@@ -78,6 +_,7 @@
+     public FluidState moonrise$getFluid(final int x, final int y, final int z) {
+         final int sectionY = (y >> 4) - this.minSection;
+ 
++        this.pineapple$createSections(); // Pineapple - tall worlds
+         final LevelChunkSection[] sections = this.sections;
+         if (sectionY < 0 || sectionY >= sections.length) {
+             return AIR_FLUIDSTATE;

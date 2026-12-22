@@ -29,6 +29,18 @@
              lightCorrect,
              sectionData,
              entities,
+@@ -254,6 +_,11 @@
+ 
+     // Paper start - starlight
+     private ProtoChunk loadStarlightLightData(final ServerLevel world, final ProtoChunk ret) {
++        // Pineapple start - tall worlds
++        if (!this.lightCorrect && !ret.pineapple$hasSections() && !(ret instanceof ImposterProtoChunk)) {
++            return ret;
++        }
++        // Pineapple end - tall worlds
+ 
+         final boolean hasSkyLight = world.dimensionType().hasSkyLight();
+         final int minSection = ca.spottedleaf.moonrise.common.util.WorldUtil.getMinLightSection(world);
 @@ -344,6 +_,7 @@
              }
          }
@@ -37,8 +49,20 @@
          ChunkType chunkType = this.chunkStatus.getChunkType();
          ChunkAccess chunk;
          if (chunkType == ChunkType.LEVELCHUNK) {
-@@ -445,6 +_,11 @@
-         for (int lightSection = minLightSection; lightSection <= maxLightSection; ++lightSection) {
+@@ -438,13 +_,19 @@
+ 
+         final boolean copy = !ca.spottedleaf.moonrise.patches.chunk_system.scheduling.NewChunkHolder.DO_NOT_COPY_SAVED_DATA.get().booleanValue();
+ 
+-        final LevelChunkSection[] chunkSections = chunk.getSections();
+-        final ca.spottedleaf.moonrise.patches.starlight.light.SWMRNibbleArray[] blockNibbles = ((ca.spottedleaf.moonrise.patches.starlight.chunk.StarlightChunk)chunk).starlight$getBlockNibbles();
+-        final ca.spottedleaf.moonrise.patches.starlight.light.SWMRNibbleArray[] skyNibbles = ((ca.spottedleaf.moonrise.patches.starlight.chunk.StarlightChunk)chunk).starlight$getSkyNibbles();
++        final boolean hasSections = chunk.pineapple$hasSections(); // Pineapple - tall worlds - do not create sections just to save them
++        final LevelChunkSection[] chunkSections = hasSections ? chunk.getSections() : new LevelChunkSection[0]; // Pineapple - tall worlds
++        final ca.spottedleaf.moonrise.patches.starlight.light.SWMRNibbleArray[] blockNibbles = !hasSections ? null : ((ca.spottedleaf.moonrise.patches.starlight.chunk.StarlightChunk)chunk).starlight$getBlockNibbles(); // Pineapple - tall worlds
++        final ca.spottedleaf.moonrise.patches.starlight.light.SWMRNibbleArray[] skyNibbles = !hasSections ? null : ((ca.spottedleaf.moonrise.patches.starlight.chunk.StarlightChunk)chunk).starlight$getSkyNibbles(); // Pineapple - tall worlds
+ 
+-        for (int lightSection = minLightSection; lightSection <= maxLightSection; ++lightSection) {
++        for (int lightSection = minLightSection; hasSections && lightSection <= maxLightSection; ++lightSection) { // Pineapple - tall worlds
              final int lightSectionIdx = lightSection - minLightSection;
              final int blockSectionIdx = lightSection - minBlockSection;
 +            // Pineapple start - tall worlds

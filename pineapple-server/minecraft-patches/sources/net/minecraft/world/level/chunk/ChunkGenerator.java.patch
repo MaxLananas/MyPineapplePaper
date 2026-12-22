@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/level/chunk/ChunkGenerator.java
 +++ b/net/minecraft/world/level/chunk/ChunkGenerator.java
-@@ -141,17 +_,18 @@
+@@ -141,16 +_,23 @@
          try {
              Climate.Sampler climateSampler = randomState.createClimateSampler(SamplerContext.builder().enableCaches().useBufferArena(bufferPool).build());
              ChunkPos pos = protoChunk.getPos();
@@ -17,8 +17,12 @@
 +                    QuartPos.fromSection(sampled.max() - sampled.min() + 1), // Pineapple - tall worlds
                      QuartPos.fromBlock(16)
                  );
--            protoChunk.fillBiomesFromNoise(this.decorateBiomeResolver(blender, protoChunk, biomeResolver));
-+            protoChunk.pineapple$fillBiomesFromNoise(this.decorateBiomeResolver(blender, protoChunk, biomeResolver), sampled.min(), sampled.max()); // Pineapple - tall worlds
++            // Pineapple start - tall worlds
++            if (sampled.min() != protoChunk.getMinSectionY() || sampled.max() != protoChunk.getMaxSectionY()) {
++                protoChunk.pineapple$fillBiomesFromNoise(this.decorateBiomeResolver(blender, protoChunk, biomeResolver), sampled.min(), sampled.max());
++                return;
++            }
++            // Pineapple end - tall worlds
+             protoChunk.fillBiomesFromNoise(this.decorateBiomeResolver(blender, protoChunk, biomeResolver));
          } finally {
              // Paper start - optimise chunk generation - use thread local allocator
-             if (!(bufferPool instanceof ca.spottedleaf.moonrise.patches.chunk_gen.buffer_alloc.ThreadLocalDensityBufferArena threadLocalDensityBufferArena)) {
