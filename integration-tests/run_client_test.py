@@ -2,7 +2,7 @@
 """Joins a server with the unmodified vanilla client and leads it through a tall world.
 
 The client is downloaded from Mojang and drawn in software on a virtual screen, so no graphics card is needed.
-Needs: xvfb, openbox, xdotool, imagemagick, webp and OpenGL drivers for software rendering (libgl1-mesa-dri).
+Needs: xvfb, openbox, xdotool, imagemagick, webp and OpenGL drivers for software rendering (libglx-mesa0, libgl1-mesa-dri).
 
 Usage: run_client_test.py --jar <paperclip jar> --plugin <HeightTests jar> --work <directory> --logs <directory>
 """
@@ -199,7 +199,7 @@ def main():
     client_log = os.path.join(arguments.logs, "vanilla-client.log")
     try:
         client = Client(os.path.join(arguments.work, "vanilla-" + VERSION))
-        helpers.append(subprocess.Popen(["Xvfb", DISPLAY, "-screen", "0", "%dx%dx24" % SIZE], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+        helpers.append(subprocess.Popen(["Xvfb", DISPLAY, "-screen", "0", "%dx%dx24" % SIZE, "+extension", "GLX", "-noreset"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
         time.sleep(1)
         helpers.append(subprocess.Popen(["openbox"], env=dict(os.environ, DISPLAY=DISPLAY), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
         server.start(arguments.logs)

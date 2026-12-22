@@ -74,15 +74,24 @@ jobs:
           python3 integration-tests/run_server_tests.py --logs "$LOGS" --work run-ci/servers \
             --jar pineapple-server/build/libs/*paperclip*.jar --plugin integration-tests/build/libs/*.jar
 
-      # Takes several minutes, so other commits have to ask for it with [client] in their message
+      # These take several minutes, so other commits have to ask for them with [full] in their message
+      - name: Compare normal worlds with Paper
+        if: >-
+          ${{ !cancelled() && steps.jar.outcome == 'success' && (github.event_name == 'workflow_dispatch'
+          || github.ref == 'refs/heads/main' || contains(github.event.head_commit.message, '[full]')) }}
+        run: |
+          python3 integration-tests/compare_with_paper.py --logs "$LOGS" --work run-ci/paper \
+            --jar pineapple-server/build/libs/*paperclip*.jar
+
       - name: Install a virtual screen
         if: >-
           ${{ !cancelled() && steps.jar.outcome == 'success' && (github.event_name == 'workflow_dispatch'
-          || github.ref == 'refs/heads/main' || contains(github.event.head_commit.message, '[client]')) }}
+          || github.ref == 'refs/heads/main' || contains(github.event.head_commit.message, '[full]')) }}
         id: screen
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -qq --no-install-recommends xvfb openbox xdotool imagemagick webp libgl1-mesa-dri libgl1 libegl1 > /dev/null
+          sudo apt-get install -qq --no-install-recommends \
+            xvfb openbox xdotool imagemagick webp libgl1 libglx-mesa0 libegl1 libegl-mesa0 libgl1-mesa-dri > /dev/null
 
       - name: Vanilla client test
         if: ${{ !cancelled() && steps.screen.outcome == 'success' }}
