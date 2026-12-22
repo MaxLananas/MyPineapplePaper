@@ -1,0 +1,10 @@
+--- a/src/main/java/org/bukkit/craftbukkit/CraftServer.java
++++ b/src/main/java/org/bukkit/craftbukkit/CraftServer.java
+@@ -1252,6 +_,7 @@
+         if (customStem == null) {
+             throw new IllegalStateException("Missing level stem for world " + name + " using key " + actualDimension);
+         }
++        customStem = io.github.maxlananas.pineapple.height.TallWorlds.apply(registryAccess, this.console.storageSource.getDimensionPath(dimensionKey), loadedWorldData.bukkitName(), dimensionKey.identifier(), customStem); // Pineapple - tall worlds
+ 
+         WorldInfo worldInfo = new CraftWorldInfo(loadedWorldData.bukkitName(), CraftNamespacedKey.fromMinecraft(dimensionKey.identifier()), genSettingsFinal.options().seed(), primaryLevelData.enabledFeatures(), creator.environment(), customStem.type().value(), customStem.generator(), registryAccess, loadedWorldData.uuid());
+         if (biomeProvider == null && chunkGenerator != null) {

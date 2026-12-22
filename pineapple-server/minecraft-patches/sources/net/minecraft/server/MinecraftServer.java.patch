@@ -1,0 +1,10 @@
+--- a/net/minecraft/server/MinecraftServer.java
++++ b/net/minecraft/server/MinecraftServer.java
+@@ -661,6 +_,7 @@
+     ) {
+         final WorldOptions worldOptions = worldDataAndGenSettings.genSettings().options();
+         final ResourceKey<Level> dimensionKey = loading.info().dimensionKey();
++        levelStem = io.github.maxlananas.pineapple.height.TallWorlds.apply(this.registryAccess(), this.storageSource.getDimensionPath(dimensionKey), loading.data().bukkitName(), dimensionKey.identifier(), levelStem); // Pineapple - tall worlds
+         final SavedDataStorage savedDataStorage = new SavedDataStorage(this.storageSource.getDimensionPath(dimensionKey).resolve(LevelResource.DATA.id()), this.getFixerUpper(), this.registryAccess());
+         savedDataStorage.set(WorldGenSettings.TYPE, new WorldGenSettings(worldDataAndGenSettings.genSettings().options(), worldDataAndGenSettings.genSettings().dimensions()));
+         long seed = worldOptions.seed();
