@@ -1,0 +1,13 @@
+name: HeightTests
+version: ${version}
+main: io.github.maxlananas.pineapple.integration.HeightTestPlugin
+api-version: ${apiversion}
+description: Checks tall worlds from inside a running server. Not meant for real servers.
+commands:
+  heighttest:
+    description: Runs one phase of the tests
+    usage: /heighttest <first|second|memory|client>
+    permission: heighttests.run
+permissions:
+  heighttests.run:
+    default: op

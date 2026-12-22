@@ -24,6 +24,7 @@ rootProject.name = "mypineapplepaper"
 include("pineapple-api")
 include("pineapple-server")
 include("pineapple-checkstyle")
+include("integration-tests")
 
 gradle.lifecycle.beforeProject {
     val mcVersion = providers.gradleProperty("mcVersion").get().trim()
