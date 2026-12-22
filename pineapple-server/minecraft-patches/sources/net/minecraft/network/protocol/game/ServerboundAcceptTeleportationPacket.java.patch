@@ -1,0 +1,16 @@
+--- a/net/minecraft/network/protocol/game/ServerboundAcceptTeleportationPacket.java
++++ b/net/minecraft/network/protocol/game/ServerboundAcceptTeleportationPacket.java
+@@ -8,11 +_,11 @@
+ 
+ public record ServerboundAcceptTeleportationPacket(int id, double x, double y, double z, float yRot, float xRot) implements Packet<ServerGamePacketListener> {
+     public static final StreamCodec<FriendlyByteBuf, ServerboundAcceptTeleportationPacket> STREAM_CODEC = StreamCodec.composite(
+-        ByteBufCodecs.VAR_INT,
++        io.github.maxlananas.pineapple.height.HeightWire.CONFIRMED_TELEPORT, // Pineapple - tall worlds
+         ServerboundAcceptTeleportationPacket::id,
+         ByteBufCodecs.DOUBLE,
+         ServerboundAcceptTeleportationPacket::x,
+-        ByteBufCodecs.DOUBLE,
++        io.github.maxlananas.pineapple.height.HeightWire.ALTITUDE, // Pineapple - tall worlds
+         ServerboundAcceptTeleportationPacket::y,
+         ByteBufCodecs.DOUBLE,
+         ServerboundAcceptTeleportationPacket::z,

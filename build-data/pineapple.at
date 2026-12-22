@@ -1,0 +1,4 @@
+# Access transformers for the Minecraft sources of this fork.
+# Applied on top of the access transformers of Paper (build-data/paper.at).
+public net.minecraft.network.protocol.game.ClientboundSectionBlocksUpdatePacket sectionPos
+public net.minecraft.server.level.ServerEntity entity

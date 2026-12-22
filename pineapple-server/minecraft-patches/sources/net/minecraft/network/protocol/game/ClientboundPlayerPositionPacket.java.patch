@@ -1,0 +1,11 @@
+--- a/net/minecraft/network/protocol/game/ClientboundPlayerPositionPacket.java
++++ b/net/minecraft/network/protocol/game/ClientboundPlayerPositionPacket.java
+@@ -18,7 +_,7 @@
+         Relative.SET_STREAM_CODEC,
+         ClientboundPlayerPositionPacket::relatives,
+         ClientboundPlayerPositionPacket::new
+-    );
++    ).map(java.util.function.Function.identity(), io.github.maxlananas.pineapple.height.HeightWire::toClient); // Pineapple - tall worlds
+ 
+     public static ClientboundPlayerPositionPacket of(final int id, final PositionMoveRotation values, final Set<Relative> relatives) {
+         return new ClientboundPlayerPositionPacket(id, values, relatives);

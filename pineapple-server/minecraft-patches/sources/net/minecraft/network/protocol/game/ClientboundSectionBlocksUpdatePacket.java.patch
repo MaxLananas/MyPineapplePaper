@@ -1,0 +1,11 @@
+--- a/net/minecraft/network/protocol/game/ClientboundSectionBlocksUpdatePacket.java
++++ b/net/minecraft/network/protocol/game/ClientboundSectionBlocksUpdatePacket.java
+@@ -65,7 +_,7 @@
+     }
+ 
+     private void write(final FriendlyByteBuf output) {
+-        SectionPos.STREAM_CODEC.encode(output, this.sectionPos);
++        SectionPos.STREAM_CODEC.encode(output, io.github.maxlananas.pineapple.height.HeightWire.toClient(this.sectionPos)); // Pineapple - tall worlds
+         output.writeVarInt(this.positions.length);
+ 
+         for (int i = 0; i < this.positions.length; i++) {

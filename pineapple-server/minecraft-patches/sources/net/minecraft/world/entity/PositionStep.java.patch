@@ -1,0 +1,11 @@
+--- a/net/minecraft/world/entity/PositionStep.java
++++ b/net/minecraft/world/entity/PositionStep.java
+@@ -7,7 +_,7 @@
+ 
+ public record PositionStep(Vec3 position, int tickOffset) {
+     public static final StreamCodec<ByteBuf, PositionStep> STREAM_CODEC = StreamCodec.composite(
+-        Vec3.STREAM_CODEC, PositionStep::position, ByteBufCodecs.VAR_INT, PositionStep::tickOffset, PositionStep::new
++        io.github.maxlananas.pineapple.height.HeightWire.POSITION, PositionStep::position, ByteBufCodecs.VAR_INT, PositionStep::tickOffset, PositionStep::new // Pineapple - tall worlds
+     );
+ 
+     public PositionStep addDelta(final Vec3 delta) {

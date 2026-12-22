@@ -1,0 +1,11 @@
+--- a/net/minecraft/network/protocol/game/ClientboundAddEntityPacket.java
++++ b/net/minecraft/network/protocol/game/ClientboundAddEntityPacket.java
+@@ -113,7 +_,7 @@
+         output.writeUUID(this.uuid);
+         ByteBufCodecs.registry(Registries.ENTITY_TYPE).encode(output, this.type);
+         output.writeDouble(this.x);
+-        output.writeDouble(this.y);
++        output.writeDouble(io.github.maxlananas.pineapple.height.HeightWire.toClient(this.y)); // Pineapple - tall worlds
+         output.writeDouble(this.z);
+         Vec3.LP_STREAM_CODEC.encode(output, this.movement);
+         output.writeByte(this.xRot);

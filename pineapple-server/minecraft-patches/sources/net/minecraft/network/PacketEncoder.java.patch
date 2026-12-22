@@ -1,0 +1,36 @@
+--- a/net/minecraft/network/PacketEncoder.java
++++ b/net/minecraft/network/PacketEncoder.java
+@@ -17,6 +_,17 @@
+         this.protocolInfo = protocolInfo;
+     }
+ 
++    // Pineapple start - tall worlds
++    @Override
++    public void write(final ChannelHandlerContext ctx, final Object message, final io.netty.channel.ChannelPromise promise) throws Exception {
++        if (io.github.maxlananas.pineapple.height.HeightWire.isHidden(ctx.channel(), message)) {
++            promise.trySuccess();
++            return;
++        }
++        super.write(ctx, message, promise);
++    }
++    // Pineapple end - tall worlds
++
+     static final ThreadLocal<java.util.Locale> ADVENTURE_LOCALE = ThreadLocal.withInitial(() -> null); // Paper - adventure; set player's locale
+     @Override
+     protected void encode(final ChannelHandlerContext ctx, final Packet<T> packet, final ByteBuf output) throws Exception {
+@@ -24,6 +_,7 @@
+ 
+         try {
+             ADVENTURE_LOCALE.set(ctx.channel().attr(io.papermc.paper.adventure.PaperAdventure.LOCALE_ATTRIBUTE).get()); // Paper - adventure; set player's locale
++            io.github.maxlananas.pineapple.height.HeightWire.beginEncode(ctx.channel(), packet); // Pineapple - tall worlds
+             this.protocolInfo.codec().encode(output, packet);
+             int writtenBytes = output.readableBytes();
+             if (LOGGER.isDebugEnabled()) {
+@@ -43,6 +_,7 @@
+ 
+             throw t;
+         } finally {
++            io.github.maxlananas.pineapple.height.HeightWire.end(); // Pineapple - tall worlds
+             // Paper start - Handle large packets disconnecting client
+             int packetLength = output.readableBytes();
+             if (packetLength > MAX_PACKET_SIZE || (packetLength > MAX_FINAL_PACKET_SIZE && packet.hasLargePacketFallback())) {
