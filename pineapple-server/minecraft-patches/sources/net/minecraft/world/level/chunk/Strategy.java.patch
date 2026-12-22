@@ -1,0 +1,10 @@
+--- a/net/minecraft/world/level/chunk/Strategy.java
++++ b/net/minecraft/world/level/chunk/Strategy.java
+@@ -21,6 +_,7 @@
+     protected final int globalPaletteBitsInMemory;
+     private final int bitsPerAxis;
+     private final int entryCount;
++    volatile PalettedContainer.@org.jspecify.annotations.Nullable Data<T> pineapple$lastUniformData; // Pineapple - tall worlds - thousands of sections have the same single value
+ 
+     private Strategy(final IdMap<T> globalMap, final int bitsPerAxis) {
+         this.globalMap = globalMap;

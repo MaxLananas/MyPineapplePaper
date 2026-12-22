@@ -1,0 +1,66 @@
+--- a/net/minecraft/world/level/chunk/LevelChunkSection.java
++++ b/net/minecraft/world/level/chunk/LevelChunkSection.java
+@@ -28,7 +_,35 @@
+     private boolean isClient;
+     private static final short CLIENT_FORCED_SPECIAL_COLLIDING_BLOCKS = (short)9999;
+     private short specialCollidingBlocks;
+-    private final ca.spottedleaf.moonrise.common.list.ShortList tickingBlocks = new ca.spottedleaf.moonrise.common.list.ShortList();
++    // Pineapple start - tall worlds - most sections of a tall chunk have no use for this list
++    private static final ca.spottedleaf.moonrise.common.list.ShortList NO_TICKING_BLOCKS = new ca.spottedleaf.moonrise.common.list.ShortList();
++    private ca.spottedleaf.moonrise.common.list.ShortList tickingBlocks = NO_TICKING_BLOCKS;
++
++    private ca.spottedleaf.moonrise.common.list.ShortList pineapple$tickingBlocksForWriting() {
++        if (this.tickingBlocks == NO_TICKING_BLOCKS) {
++            this.tickingBlocks = new ca.spottedleaf.moonrise.common.list.ShortList();
++        }
++        return this.tickingBlocks;
++    }
++
++    /**
++     * Repeats one layer of the biomes of another section in the whole section.
++     */
++    public void pineapple$copyBiomeLayer(final LevelChunkSection source, final int layer) {
++        final PalettedContainer<Holder<Biome>> biomes = source.biomes.copy();
++        if (biomes.data.palette().getSize() > 1) {
++            for (int x = 0; x < 4; x++) {
++                for (int z = 0; z < 4; z++) {
++                    final Holder<Biome> biome = source.biomes.get(x, layer, z);
++                    for (int y = 0; y < 4; y++) {
++                        biomes.set(x, y, z, biome);
++                    }
++                }
++            }
++        }
++        this.biomes = biomes;
++    }
++    // Pineapple end - tall worlds
+ 
+     @Override
+     public final boolean moonrise$hasSpecialCollidingBlocks() {
+@@ -114,7 +_,7 @@
+         final boolean oldTicking = oldState.isRandomlyTicking();
+         final boolean newTicking = newState.isRandomlyTicking();
+         if (oldTicking != newTicking) {
+-            final ca.spottedleaf.moonrise.common.list.ShortList tickingBlocks = this.tickingBlocks;
++            final ca.spottedleaf.moonrise.common.list.ShortList tickingBlocks = this.pineapple$tickingBlocksForWriting(); // Pineapple - tall worlds
+             final short position = (short)(x | (z << 4) | (y << (4+4)));
+ 
+             if (oldTicking) {
+@@ -197,7 +_,7 @@
+         this.tickingBlockCount = (short)0;
+         this.tickingFluidCount = (short)0;
+         this.specialCollidingBlocks = (short)0;
+-        this.tickingBlocks.clear();
++        this.tickingBlocks = NO_TICKING_BLOCKS; // Pineapple - tall worlds
+ 
+         if (this.maybeHas((final BlockState state) -> !state.isAir())) {
+             final PalettedContainer.Data<BlockState> data = this.states.data;
+@@ -232,7 +_,7 @@
+                     final short[] raw = coordinates.elements();
+                     final int rawLen = raw.length;
+ 
+-                    final ca.spottedleaf.moonrise.common.list.ShortList tickingBlocks = this.tickingBlocks;
++                    final ca.spottedleaf.moonrise.common.list.ShortList tickingBlocks = this.pineapple$tickingBlocksForWriting(); // Pineapple - tall worlds
+ 
+                     tickingBlocks.setMinCapacity(Math.min((rawLen + tickingBlocks.size()) * 3 / 2, 16 * 16 * 16));
+ 

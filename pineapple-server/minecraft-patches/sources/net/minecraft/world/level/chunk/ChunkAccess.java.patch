@@ -1,0 +1,41 @@
+--- a/net/minecraft/world/level/chunk/ChunkAccess.java
++++ b/net/minecraft/world/level/chunk/ChunkAccess.java
+@@ -588,16 +_,37 @@
+     // CraftBukkit end
+ 
+     public void fillBiomesFromNoise(final BiomeResolver biomeResolver) {
++        // Pineapple start - tall worlds
++        this.pineapple$fillBiomesFromNoise(biomeResolver, Integer.MIN_VALUE, Integer.MAX_VALUE);
++    }
++
++    /**
++     * Fills all biomes, but only asks for those from one section to another. The others are the same as the closest of these.
++     */
++    public void pineapple$fillBiomesFromNoise(final BiomeResolver biomeResolver, final int minSampledSectionY, final int maxSampledSectionY) {
++        // Pineapple end - tall worlds
+         ChunkPos pos = this.getPos();
+         int quartMinX = QuartPos.fromBlock(pos.getMinBlockX());
+         int quartMinZ = QuartPos.fromBlock(pos.getMinBlockZ());
+         LevelHeightAccessor heightAccessor = this.getHeightAccessorForGeneration();
+ 
+-        for (int sectionY = heightAccessor.getMinSectionY(); sectionY <= heightAccessor.getMaxSectionY(); sectionY++) {
++        // Pineapple start - tall worlds
++        final int minSampled = Math.max(minSampledSectionY, heightAccessor.getMinSectionY());
++        final int maxSampled = Math.min(maxSampledSectionY, heightAccessor.getMaxSectionY());
++        for (int sectionY = minSampled; sectionY <= maxSampled; sectionY++) {
++            // Pineapple end - tall worlds
+             LevelChunkSection section = this.getSection(this.getSectionIndexFromSectionY(sectionY));
+             int quartMinY = QuartPos.fromSection(sectionY);
+             section.fillBiomesFromNoise(biomeResolver, quartMinX, quartMinY, quartMinZ);
+         }
++        // Pineapple start - tall worlds
++        for (int sectionY = minSampled - 1; sectionY >= heightAccessor.getMinSectionY(); sectionY--) {
++            this.getSection(this.getSectionIndexFromSectionY(sectionY)).pineapple$copyBiomeLayer(this.getSection(this.getSectionIndexFromSectionY(minSampled)), 0);
++        }
++        for (int sectionY = maxSampled + 1; sectionY <= heightAccessor.getMaxSectionY(); sectionY++) {
++            this.getSection(this.getSectionIndexFromSectionY(sectionY)).pineapple$copyBiomeLayer(this.getSection(this.getSectionIndexFromSectionY(maxSampled)), 3);
++        }
++        // Pineapple end - tall worlds
+     }
+ 
+     public @Nullable BelowZeroRetrogen getBelowZeroRetrogen() {

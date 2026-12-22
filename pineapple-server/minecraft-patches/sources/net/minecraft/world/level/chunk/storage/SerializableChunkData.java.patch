@@ -1,0 +1,68 @@
+--- a/net/minecraft/world/level/chunk/storage/SerializableChunkData.java
++++ b/net/minecraft/world/level/chunk/storage/SerializableChunkData.java
+@@ -155,6 +_,12 @@
+                 heightmapsTag.getLongArray(type.getSerializationKey()).ifPresent(longs -> heightmaps.put(type, longs));
+             }
+         });
++        // Pineapple start - tall worlds - these count from the bottom of the world, which may have moved since the chunk was saved
++        final boolean sameBottom = chunkData.getIntOr("yPos", levelHeight.getMinSectionY()) == levelHeight.getMinSectionY();
++        if (!sameBottom) {
++            heightmaps.clear();
++        }
++        // Pineapple end - tall worlds
+         List<SavedTick<Block>> blockTicks = SavedTick.filterTickListForChunk(
+             chunkData.<List<SavedTick<Block>>>read("block_ticks", BLOCK_TICKS_CODEC).orElse(List.of()), chunkPos
+         );
+@@ -162,7 +_,7 @@
+             chunkData.<List<SavedTick<Fluid>>>read("fluid_ticks", FLUID_TICKS_CODEC).orElse(List.of()), chunkPos
+         );
+         ChunkAccess.PackedTicks packedTicks = new ChunkAccess.PackedTicks(blockTicks, fluidTicks);
+-        ListTag postProcessTags = chunkData.getListOrEmpty("PostProcessing");
++        ListTag postProcessTags = sameBottom ? chunkData.getListOrEmpty("PostProcessing") : new ListTag(); // Pineapple - tall worlds
+         ShortList[] postProcessingSections = new ShortList[postProcessTags.size()];
+ 
+         for (int sectionIndex = 0; sectionIndex < postProcessTags.size(); sectionIndex++) {
+@@ -190,7 +_,7 @@
+             Optional<CompoundTag> maybeSectionTag = sectionTags.getCompound(i);
+             if (!maybeSectionTag.isEmpty()) {
+                 CompoundTag sectionTag = maybeSectionTag.get();
+-                int y = sectionTag.getByteOr("Y", (byte)0);
++                int y = sectionTag.getIntOr("Y", 0); // Pineapple - tall worlds - sections that do not fit into a byte are saved as int
+                 LevelChunkSection section;
+                 if (y >= levelHeight.getMinSectionY() && y <= levelHeight.getMaxSectionY()) {
+                     final BlockState[] presetBlockStates = serverLevel.chunkPacketBlockController.getPresetBlockStates(serverLevel, chunkPos, y); // Paper - Anti-Xray - Add preset block states
+@@ -344,6 +_,7 @@
+             }
+         }
+ 
++        io.github.maxlananas.pineapple.height.TallChunks.restore(level, pos, sections); // Pineapple - tall worlds
+         ChunkType chunkType = this.chunkStatus.getChunkType();
+         ChunkAccess chunk;
+         if (chunkType == ChunkType.LEVELCHUNK) {
+@@ -445,6 +_,11 @@
+         for (int lightSection = minLightSection; lightSection <= maxLightSection; ++lightSection) {
+             final int lightSectionIdx = lightSection - minLightSection;
+             final int blockSectionIdx = lightSection - minBlockSection;
++            // Pineapple start - tall worlds
++            if (io.github.maxlananas.pineapple.height.TallChunks.canRestore(level, chunkSections, blockSectionIdx, blockNibbles[lightSectionIdx], skyNibbles[lightSectionIdx])) {
++                continue;
++            }
++            // Pineapple end - tall worlds
+ 
+             final LevelChunkSection chunkSection = (blockSectionIdx >= 0 && blockSectionIdx < chunkSections.length) ? (copy ? chunkSections[blockSectionIdx].copy() : chunkSections[blockSectionIdx]) : null;
+             final ca.spottedleaf.moonrise.patches.starlight.light.SWMRNibbleArray.SaveState blockNibble = blockNibbles[lightSectionIdx].getSaveState();
+@@ -575,7 +_,13 @@
+             // Paper end - starlight
+ 
+             if (!sectionTag.isEmpty()) {
+-                sectionTag.putByte("Y", (byte)section.y);
++                // Pineapple start - tall worlds
++                if (section.y == (byte)section.y) {
++                    sectionTag.putByte("Y", (byte)section.y);
++                } else {
++                    sectionTag.putInt("Y", section.y);
++                }
++                // Pineapple end - tall worlds
+                 sectionTags.add(sectionTag);
+             }
+         }
