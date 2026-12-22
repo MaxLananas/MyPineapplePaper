@@ -19,7 +19,7 @@ public final class HeightTestPlugin extends JavaPlugin {
     @Override
     public void onEnable() {
         try {
-            this.tallWorld = new WorldCreator(TALL_WORLD).generator(new MountainGenerator()).createWorld();
+            this.tallWorld = new WorldCreator(TALL_WORLD).seed(MountainGenerator.SUMMIT).generator(new MountainGenerator()).createWorld();
             this.getLogger().info("READY");
         } catch (final IllegalStateException ex) {
             // Expected when the script takes the height away from the world
@@ -34,14 +34,17 @@ public final class HeightTestPlugin extends JavaPlugin {
         if (args.length != 1 || world == null) {
             return false;
         }
-        switch (args[0]) {
-            case "first" -> new ServerChecks(this, world).first();
-            case "second" -> new ServerChecks(this, world).second();
-            case "memory" -> new MemoryReport(this).run();
-            default -> {
-                return false;
-            }
+        final Runnable phase = switch (args[0]) {
+            case "first" -> () -> new ServerChecks(this, world).first();
+            case "second" -> () -> new ServerChecks(this, world).second();
+            case "memory" -> () -> new MemoryReport(this).run();
+            default -> null;
+        };
+        if (phase == null) {
+            return false;
         }
+        // Commands that are run by another command wait until that one is done, and some checks run commands
+        this.getServer().getScheduler().runTask(this, phase);
         return true;
     }
 }

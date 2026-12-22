@@ -124,9 +124,12 @@ final class ServerChecks implements Listener {
         }
         checks.equal("highest block of the column", 10239, this.world.getHighestBlockYAt(X, Z));
 
+        final Biome natural = this.world.getBiome(X, 8848 - 4096, Z);
+        final Biome changed = natural == Biome.CHERRY_GROVE ? Biome.DESERT : Biome.CHERRY_GROVE;
+        this.world.setBiome(X, 8848, Z, changed);
+        checks.equal("biome at the summit", changed, this.world.getBiome(X, 8848, Z));
+        checks.equal("biome 4096 blocks lower", natural, this.world.getBiome(X, 8848 - 4096, Z));
         this.world.setBiome(X, 8848, Z, Biome.FROZEN_PEAKS);
-        checks.equal("biome at the summit", Biome.FROZEN_PEAKS, this.world.getBiome(X, 8848, Z));
-        checks.that("biome elsewhere", this.world.getBiome(X, 8848 - 4096, Z) != Biome.FROZEN_PEAKS, this.world.getBiome(X, 8848 - 4096, Z).getKey().toString());
     }
 
     private void blockEntities(final Checks checks) {
