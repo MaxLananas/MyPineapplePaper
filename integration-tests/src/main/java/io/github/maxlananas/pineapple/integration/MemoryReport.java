@@ -56,10 +56,13 @@ final class MemoryReport {
                 final long perChunk = (usedMemory() - before) / chunks.size();
                 this.checks.info("MEMORY world=" + world.getName() + " height=" + (world.getMaxHeight() - world.getMinHeight()) + " chunks=" + chunks.size() + " bytesPerChunk=" + perChunk + " generationMillis=" + millis);
                 this.checks.that("memory of a chunk in " + world.getName(), perChunk < 400_000L, perChunk + " bytes");
-                for (final CompletableFuture<Chunk> chunk : chunks) {
-                    chunk.join().removePluginChunkTicket(this.plugin);
-                }
-                Bukkit.getScheduler().runTaskLater(this.plugin, next, 200);
+                // The script looks into the memory meanwhile
+                Bukkit.getScheduler().runTaskLater(this.plugin, () -> {
+                    for (final CompletableFuture<Chunk> chunk : chunks) {
+                        chunk.join().removePluginChunkTicket(this.plugin);
+                    }
+                    Bukkit.getScheduler().runTaskLater(this.plugin, next, 400);
+                }, 100);
             }, 40);
         });
     }

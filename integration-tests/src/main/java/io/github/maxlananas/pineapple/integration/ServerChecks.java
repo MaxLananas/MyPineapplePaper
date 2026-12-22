@@ -176,7 +176,8 @@ final class ServerChecks implements Listener {
         final Chunk chunk = this.at(0, 0, 0).getChunk();
         final int chunkX = chunk.getX();
         final int chunkZ = chunk.getZ();
-        checks.that("chunk can be unloaded", chunk.unload(true), chunkX + ", " + chunkZ);
+        // Only a request, the chunk system decides when
+        chunk.unload(true);
         this.later(100, () -> {
             checks.that("chunk is unloaded", !this.world.isChunkLoaded(chunkX, chunkZ), chunkX + ", " + chunkZ);
             this.checkSaved(checks, "after a reload");
@@ -212,7 +213,8 @@ final class ServerChecks implements Listener {
         });
         this.at(-6, PLATFORM + 10, 6).setType(Material.SAND);
         this.at(-6, PLATFORM + 3, 2).setType(Material.WATER);
-        this.at(2, PLATFORM + 1, -5).setType(Material.GLOWSTONE);
+        this.at(-6, PLATFORM + 1, -6).setType(Material.GLOWSTONE);
+        this.world.addPluginChunkTicket(0, 0, this.plugin);
 
         this.later(100, () -> {
             checks.that("item lands on the platform", item.isOnGround() && item.getLocation().getBlockY() == PLATFORM + 1, item.getLocation().toVector() + "");
@@ -220,8 +222,8 @@ final class ServerChecks implements Listener {
             checks.that("armor stand stays", stand.isValid() && stand.getLocation().getBlockY() == PLATFORM + 1, stand.getLocation().toVector() + "");
             checks.equal("sand falls on the platform", Material.SAND, this.at(-6, PLATFORM + 1, 6).getType());
             checks.equal("water reaches the platform", Material.WATER, this.at(-6, PLATFORM + 1, 2).getType());
-            checks.that("lamp lights its surroundings", this.at(2, PLATFORM + 1, -4).getLightFromBlocks() == 14, "light " + this.at(2, PLATFORM + 1, -4).getLightFromBlocks());
-            checks.that("daylight above the platform", this.at(4, PLATFORM + 1, 0).getLightFromSky() == 15, "light " + this.at(4, PLATFORM + 1, 0).getLightFromSky());
+            checks.that("lamp lights its surroundings", this.at(-6, PLATFORM + 1, -5).getLightFromBlocks() == 14, "light " + this.at(-6, PLATFORM + 1, -5).getLightFromBlocks());
+            checks.that("daylight above the platform", this.at(3, PLATFORM + 1, 5).getLightFromSky() == 15, "light " + this.at(3, PLATFORM + 1, 5).getLightFromSky());
             checks.that("shadow below the platform", this.at(4, PLATFORM - 1, 4).getLightFromSky() < 15, "light " + this.at(4, PLATFORM - 1, 4).getLightFromSky());
             checks.equal("no light inside the mountain", (byte) 0, this.world.getBlockAt(5, 4000, 5).getLightFromSky());
 
@@ -249,8 +251,8 @@ final class ServerChecks implements Listener {
         this.later(60, () -> {
             final List<Entity> stands = new ArrayList<>(this.world.getNearbyEntities(this.at(5, PLATFORM + 1, 5).getLocation(), 2, 2, 2, entity -> entity instanceof ArmorStand));
             checks.that("armor stand is still there after a restart", stands.size() == 1 && Component.text(ENTITY_NAME).equals(stands.getFirst().customName()), stands.size() + " found");
-            checks.equal("lamp light after a restart", (byte) 14, this.at(2, PLATFORM + 1, -4).getLightFromBlocks());
-            checks.equal("daylight after a restart", (byte) 15, this.at(4, PLATFORM + 1, 0).getLightFromSky());
+            checks.equal("lamp light after a restart", (byte) 14, this.at(-6, PLATFORM + 1, -5).getLightFromBlocks());
+            checks.equal("daylight after a restart", (byte) 15, this.at(3, PLATFORM + 1, 5).getLightFromSky());
             checks.done();
         });
     }

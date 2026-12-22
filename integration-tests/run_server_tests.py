@@ -23,6 +23,9 @@ def phase(server, name, results, timeout=300):
     results.append(("in-game phase %s" % name, int(match.group(2)) == 0, "%s checks passed, %s failed" % match.groups()))
     for line in failures:
         results.append((line.split("FAIL ", 1)[1], False, name))
+    if failures:
+        # What the server had to say about it
+        results.append(("log of phase %s" % name, False, " | ".join(line for line in server.lines[start:end] if " PASS " not in line and " FAIL " not in line)[:3000]))
     return [line.split("INFO ", 1)[1] for line in server.lines[start:end] if " INFO MEMORY" in line or "] INFO " in line]
 
 
@@ -65,7 +68,13 @@ def main():
         tall = server("everest", plugin=arguments.plugin, tall_worlds=EVEREST)
         notes.append("first start: %.1f s" % tall.start(arguments.logs))
         notes += phase(tall, "first", results)
-        notes += phase(tall, "memory", results, 600)
+        start = tall.command("heighttest memory")
+        for world in ("world", "everest"):
+            tall.wait_for(r"INFO MEMORY world=%s " % world, 600, start)
+            notes.append("largest classes in memory with 625 chunks of %s:\n```\n%s\n```" % (world, tall.histogram()))
+        match, end = tall.wait_for(r"DONE memory passed=(\d+) failed=(\d+)", 120, start)
+        check("memory of loaded chunks", match.group(2) == "0")
+        notes += [line.split("INFO ")[-1] for line in tall.lines[start:end] if "INFO MEMORY" in line]
         notes.append("resident memory after these phases: %d MB (-Xmx2G)" % tall.resident_megabytes())
         check("no errors in the log", not tall.problems(), "; ".join(tall.problems()[:5]))
         notes.append("stop: %.1f s" % tall.stop())
@@ -131,7 +140,7 @@ def main():
     with open(os.path.join(arguments.logs, "server-tests.summary"), "w", encoding="utf-8") as handle:
         handle.write("### Server tests: %d of %d passed\n" % (len(results) - len(failed), len(results)))
         for name, success, details in results:
-            handle.write("- %s %s%s\n" % ("✅" if success else "❌", name, " (%s)" % details[:400] if details else ""))
+            handle.write("- %s %s%s\n" % ("✅" if success else "❌", name, " (%s)" % details[:3000] if details else ""))
         handle.write("\nMeasured:\n")
         for note in notes:
             handle.write("- %s\n" % re.sub(r"^\[[^\]]*\]:?\s*", "", note))

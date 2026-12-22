@@ -100,6 +100,12 @@ class Server:
         with open("/proc/%d/status" % self.process.pid, encoding="ascii") as handle:
             return int(re.search(r"VmRSS:\s+(\d+)", handle.read()).group(1)) // 1024
 
+    def histogram(self, count=24):
+        """The classes that use most of the heap."""
+        jcmd = os.path.join(os.environ["JAVA_HOME"], "bin", "jcmd") if "JAVA_HOME" in os.environ else "jcmd"
+        text = subprocess.run([jcmd, str(self.process.pid), "GC.class_histogram"], check=False, stdout=subprocess.PIPE, text=True).stdout
+        return "\n".join(line[:110] for line in text.splitlines()[1:count + 3])
+
     def stop(self, timeout=120):
         """Stops the server like an administrator would, and returns the seconds it took."""
         begin = time.time()
