@@ -93,7 +93,7 @@ class TallWorldTest {
     @Test
     void extremeWorldsDoNotOverflow() {
         final TallWorld everything = new TallWorld(new HeightRange(HeightRange.LOWEST_Y, HeightRange.HIGHEST_Y), TallWorld.MIN_VIEW_HEIGHT);
-        for (final int y : new int[]{Integer.MIN_VALUE, -20000000, HeightRange.LOWEST_Y, 0, HeightRange.HIGHEST_Y, 20000000, Integer.MAX_VALUE}) {
+        for (final int y : new int[] {Integer.MIN_VALUE, -20000000, HeightRange.LOWEST_Y, 0, HeightRange.HIGHEST_Y, 20000000, Integer.MAX_VALUE}) {
             final HeightWindow window = everything.windowAt(y);
             assertEquals(0, window.offset() & 15);
             assertSame(window, everything.follow(window, y));

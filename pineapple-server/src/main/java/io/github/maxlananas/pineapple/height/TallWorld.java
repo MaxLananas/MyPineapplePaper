@@ -35,6 +35,7 @@ public final class TallWorld {
      *
      * @param range      the true range of the world
      * @param viewHeight the height of the part a client sees
+     * @throws IllegalArgumentException if clients cannot handle this height
      */
     public TallWorld(final HeightRange range, final int viewHeight) {
         if (viewHeight < MIN_VIEW_HEIGHT || viewHeight > MAX_VIEW_HEIGHT || (viewHeight & 31) != 0) {

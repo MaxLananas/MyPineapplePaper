@@ -80,7 +80,7 @@ public final class ClientHeights {
         final int id = --this.lastId;
         this.announced.put(id, Optional.ofNullable(next));
         this.current = next;
-        return new ClientboundPlayerPositionPacket(id, new PositionMoveRotation(new Vec3(0.0, shift, 0.0), Vec3.ZERO, 0.0F, 0.0F), KEEP_EVERYTHING);
+        return new ClientboundPlayerPositionPacket(id, new PositionMoveRotation(new Vec3(0.0, shift, 0.0), Vec3.ZERO, 0.0f, 0.0f), KEEP_EVERYTHING);
     }
 
     @Nullable HeightWindow outbound() {

@@ -44,6 +44,7 @@ public final class TallWorlds {
      * Reads the settings. This has to happen before the registries are loaded.
      *
      * @param directory the configuration directory
+     * @throws UncheckedIOException if the file cannot be read or written
      */
     public static void load(final Path directory) {
         try {

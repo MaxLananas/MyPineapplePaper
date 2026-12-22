@@ -77,11 +77,11 @@ class WindowSlicerTest {
         final Random random = new Random(y);
         for (int index = 0; index < world.length; index++) {
             // Every kind of palette: none, small, large, and values without any palette
-            final int kinds = new int[]{0, 1, 2, 16, 17, 256, 2000}[random.nextInt(7)];
+            final int kinds = new int[] {0, 1, 2, 16, 17, 256, 2000}[random.nextInt(7)];
             for (int block = 0; block < Math.min(kinds * 4, 4096); block++) {
                 world[index].setBlockState(random.nextInt(16), random.nextInt(16), random.nextInt(16), Block.BLOCK_STATE_REGISTRY.byId(1 + random.nextInt(kinds)));
             }
-            final int biomeKinds = new int[]{1, 2, 8, 40}[random.nextInt(4)];
+            final int biomeKinds = new int[] {1, 2, 8, 40}[random.nextInt(4)];
             for (int quart = 0; quart < (biomeKinds == 1 ? 0 : 64); quart++) {
                 world[index].setNoiseBiome(quart & 3, quart >> 2 & 3, quart >> 4, allBiomes.get(random.nextInt(biomeKinds)));
             }
@@ -111,12 +111,12 @@ class WindowSlicerTest {
     void summitIsWhereThePlayerIs() {
         final PalettedContainerFactory containers = containers();
         final LevelChunkSection[] world = emptySections(containers);
-        for (final int y : new int[]{8847, 8848, 8849, 10001}) {
+        for (final int y : new int[] {8847, 8848, 8849, 10001}) {
             world[y + 64 >> 4].setBlockState(3, y & 15, 5, Blocks.DIAMOND_BLOCK.defaultBlockState());
         }
         final HeightWindow window = EVEREST.windowAt(8850);
         final LevelChunkSection[] client = readLikeAClient(containers, WindowSlicer.sections(write(world), window));
-        for (final int y : new int[]{8847, 8848, 8849}) {
+        for (final int y : new int[] {8847, 8848, 8849}) {
             final int clientY = window.toClientBlock(y);
             assertSame(Blocks.DIAMOND_BLOCK, client[clientY + 2032 >> 4].getBlockState(3, clientY & 15, 5).getBlock());
         }

@@ -113,7 +113,7 @@ class HeightWireTest {
 
         private void moveTo(final @Nullable HeightWindow window) {
             final ClientboundPlayerPositionPacket announced = assertInstanceOf(ClientboundPlayerPositionPacket.class, this.toClient(this.heights.announce(window, 0.0)));
-            this.toServer(new ServerboundAcceptTeleportationPacket(announced.id(), 0.0, 0.0, 0.0, 0.0F, 0.0F));
+            this.toServer(new ServerboundAcceptTeleportationPacket(announced.id(), 0.0, 0.0, 0.0, 0.0f, 0.0f));
         }
     }
 
@@ -125,7 +125,7 @@ class HeightWireTest {
     @Test
     void worldsWithoutWindowAreNotTouched() {
         final Link link = new Link();
-        for (final int y : new int[]{-2032, -64, 0, 319, 2031}) {
+        for (final int y : new int[] {-2032, -64, 0, 319, 2031}) {
             final BlockPos pos = SUMMIT.atY(y);
             assertEquals(pos, assertInstanceOf(ClientboundBlockUpdatePacket.class, link.toClient(new ClientboundBlockUpdatePacket(pos, STONE))).getPos());
             assertEquals(pos, assertInstanceOf(ServerboundPlayerActionPacket.class, link.toServer(new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK, pos, Direction.UP))).getPos());
@@ -170,16 +170,16 @@ class HeightWireTest {
         link.moveTo(window);
         final double expected = 8848.5 - window.offset();
 
-        final ClientboundAddEntityPacket entity = new ClientboundAddEntityPacket(7, UUID.randomUUID(), 1.5, 8848.5, -2.5, 0.0F, 0.0F, EntityTypes.PIG, 0, Vec3.ZERO, 0.0);
+        final ClientboundAddEntityPacket entity = new ClientboundAddEntityPacket(7, UUID.randomUUID(), 1.5, 8848.5, -2.5, 0.0f, 0.0f, EntityTypes.PIG, 0, Vec3.ZERO, 0.0);
         assertEquals(expected, assertInstanceOf(ClientboundAddEntityPacket.class, link.toClient(entity)).getY());
 
-        final ClientboundEntityPositionSyncPacket sync = new ClientboundEntityPositionSyncPacket(7, PositionPath.of(new Vec3(1.5, 8848.5, -2.5)), 0.0F, 0.0F, true);
+        final ClientboundEntityPositionSyncPacket sync = new ClientboundEntityPositionSyncPacket(7, PositionPath.of(new Vec3(1.5, 8848.5, -2.5)), 0.0f, 0.0f, true);
         assertEquals(new Vec3(1.5, expected, -2.5), assertInstanceOf(ClientboundEntityPositionSyncPacket.class, link.toClient(sync)).position().endPosition());
 
-        final ClientboundSoundPacket sound = new ClientboundSoundPacket(SoundEvents.NOTE_BLOCK_BELL, SoundSource.BLOCKS, 1.5, 8848.5, -2.5, 1.0F, 1.0F, 0L);
+        final ClientboundSoundPacket sound = new ClientboundSoundPacket(SoundEvents.NOTE_BLOCK_BELL, SoundSource.BLOCKS, 1.5, 8848.5, -2.5, 1.0f, 1.0f, 0L);
         assertEquals(expected, assertInstanceOf(ClientboundSoundPacket.class, link.toClient(sound)).getY());
 
-        final PositionMoveRotation change = new PositionMoveRotation(new Vec3(0.0, 8848.5, 0.0), Vec3.ZERO, 0.0F, 0.0F);
+        final PositionMoveRotation change = new PositionMoveRotation(new Vec3(0.0, 8848.5, 0.0), Vec3.ZERO, 0.0f, 0.0f);
         assertEquals(expected, assertInstanceOf(ClientboundPlayerPositionPacket.class, link.toClient(new ClientboundPlayerPositionPacket(1, change, Set.of()))).change().position().y);
         assertEquals(8848.5, assertInstanceOf(ClientboundPlayerPositionPacket.class, link.toClient(new ClientboundPlayerPositionPacket(2, change, Set.of(Relative.Y)))).change().position().y, "relative teleports are no altitudes");
     }
@@ -199,7 +199,7 @@ class HeightWireTest {
         assertEquals(Vec3.atCenterOf(SUMMIT), received.getLocation());
 
         assertEquals(8848.5, assertInstanceOf(ServerboundMovePlayerPacket.class, link.toServer(new ServerboundMovePlayerPacket.Pos(0.0, 8848.5 - window.offset(), 0.0, true, false))).getY(0.0));
-        assertEquals(8848.5, assertInstanceOf(ServerboundMovePlayerPacket.class, link.toServer(new ServerboundMovePlayerPacket.PosRot(0.0, 8848.5 - window.offset(), 0.0, 0.0F, 0.0F, true, false))).getY(0.0));
+        assertEquals(8848.5, assertInstanceOf(ServerboundMovePlayerPacket.class, link.toServer(new ServerboundMovePlayerPacket.PosRot(0.0, 8848.5 - window.offset(), 0.0, 0.0f, 0.0f, true, false))).getY(0.0));
     }
 
     @Test
@@ -224,7 +224,7 @@ class HeightWireTest {
 
         // The confirmation has the new position of the client already
         final double clientY = 1800.0 - low.offset() + announced.change().position().y;
-        assertEquals(1800.0, assertInstanceOf(ServerboundAcceptTeleportationPacket.class, link.toServer(new ServerboundAcceptTeleportationPacket(announced.id(), 0.0, clientY, 0.0, 0.0F, 0.0F))).y());
+        assertEquals(1800.0, assertInstanceOf(ServerboundAcceptTeleportationPacket.class, link.toServer(new ServerboundAcceptTeleportationPacket(announced.id(), 0.0, clientY, 0.0, 0.0f, 0.0f))).y());
         assertEquals(1800.0, assertInstanceOf(ServerboundMovePlayerPacket.class, link.toServer(new ServerboundMovePlayerPacket.Pos(0.0, clientY, 0.0, true, false))).getY(0.0));
     }
 
@@ -234,7 +234,7 @@ class HeightWireTest {
         final List<HeightWindow> windows = Stream.of(64, 3000, 6000, 8848).map(EVEREST::windowAt).toList();
         final int[] ids = windows.stream().mapToInt(window -> assertInstanceOf(ClientboundPlayerPositionPacket.class, link.toClient(link.heights.announce(window, 0.0))).id()).toArray();
         for (int index = 0; index < ids.length; index++) {
-            link.toServer(new ServerboundAcceptTeleportationPacket(ids[index], 0.0, 0.0, 0.0, 0.0F, 0.0F));
+            link.toServer(new ServerboundAcceptTeleportationPacket(ids[index], 0.0, 0.0, 0.0, 0.0f, 0.0f));
             assertEquals(windows.get(index).offset(), assertInstanceOf(ServerboundMovePlayerPacket.class, link.toServer(new ServerboundMovePlayerPacket.Pos(0.0, 0.0, 0.0, true, false))).getY(-1.0));
         }
     }
@@ -255,8 +255,8 @@ class HeightWireTest {
         final HeightWindow window = EVEREST.windowAt(8848);
         link.moveTo(window);
         // The server's own teleports have positive ids, and a client may confirm anything
-        link.toServer(new ServerboundAcceptTeleportationPacket(5, 0.0, 0.0, 0.0, 0.0F, 0.0F));
-        link.toServer(new ServerboundAcceptTeleportationPacket(-999, 0.0, 0.0, 0.0, 0.0F, 0.0F));
+        link.toServer(new ServerboundAcceptTeleportationPacket(5, 0.0, 0.0, 0.0, 0.0f, 0.0f));
+        link.toServer(new ServerboundAcceptTeleportationPacket(-999, 0.0, 0.0, 0.0, 0.0f, 0.0f));
         assertEquals(window.offset(), assertInstanceOf(ServerboundMovePlayerPacket.class, link.toServer(new ServerboundMovePlayerPacket.Pos(0.0, 0.0, 0.0, true, false))).getY(-1.0));
         assertEquals(0, BuiltInRegistries.BLOCK.getId(Blocks.AIR));
     }

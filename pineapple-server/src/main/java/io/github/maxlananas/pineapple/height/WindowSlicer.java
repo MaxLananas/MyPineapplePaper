@@ -65,6 +65,7 @@ public final class WindowSlicer {
      * @param sections the network form of all sections of the chunk
      * @param window   the window
      * @return the network form of the visible sections
+     * @throws IllegalArgumentException if the bytes are not the sections of a chunk of this world
      */
     public static byte[] sections(final byte[] sections, final HeightWindow window) {
         final int worldSections = window.world().range().sections();
@@ -230,6 +231,7 @@ public final class WindowSlicer {
      * @param containers the network form of all biome containers of the chunk
      * @param window     the window
      * @return the network form of the visible containers
+     * @throws IllegalArgumentException if the bytes are not the biomes of a chunk of this world
      */
     public static byte[] biomes(final byte[] containers, final HeightWindow window) {
         final int worldSections = window.world().range().sections();
