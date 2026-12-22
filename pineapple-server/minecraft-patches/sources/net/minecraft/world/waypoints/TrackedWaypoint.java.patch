@@ -1,0 +1,11 @@
+--- a/net/minecraft/world/waypoints/TrackedWaypoint.java
++++ b/net/minecraft/world/waypoints/TrackedWaypoint.java
+@@ -281,7 +_,7 @@
+         @Override
+         public void writeContents(final ByteBuf buf) {
+             VarInt.write(buf, this.vector.getX());
+-            VarInt.write(buf, this.vector.getY());
++            VarInt.write(buf, (int) io.github.maxlananas.pineapple.height.HeightWire.toClient((double) this.vector.getY())); // Pineapple - tall worlds
+             VarInt.write(buf, this.vector.getZ());
+         }
+ 

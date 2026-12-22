@@ -1,0 +1,24 @@
+--- a/net/minecraft/world/level/pathfinder/PathTypeCache.java
++++ b/net/minecraft/world/level/pathfinder/PathTypeCache.java
+@@ -10,11 +_,12 @@
+     private static final int MASK = 4095;
+     private final long[] positions = new long[4096];
+     private final PathType[] pathTypes = new PathType[4096];
++    private final int[] heights = new int[4096]; // Pineapple - tall worlds - a packed position only has 12 bits for Y
+ 
+     public PathType getOrCompute(final BlockGetter level, final BlockPos pos) {
+         long key = pos.asLong();
+         int index = index(key);
+-        PathType cachedPathType = this.get(index, key);
++        PathType cachedPathType = this.heights[index] == pos.getY() ? this.get(index, key) : null; // Pineapple - tall worlds
+         return cachedPathType != null ? cachedPathType : this.compute(level, pos, index, key);
+     }
+ 
+@@ -25,6 +_,7 @@
+     private PathType compute(final BlockGetter level, final BlockPos pos, final int index, final long key) {
+         PathType pathType = WalkNodeEvaluator.getPathTypeFromState(level, pos);
+         this.positions[index] = key;
++        this.heights[index] = pos.getY(); // Pineapple - tall worlds
+         this.pathTypes[index] = pathType;
+         return pathType;
+     }

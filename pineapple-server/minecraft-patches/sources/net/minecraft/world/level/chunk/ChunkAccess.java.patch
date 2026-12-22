@@ -1,0 +1,153 @@
+--- a/net/minecraft/world/level/chunk/ChunkAccess.java
++++ b/net/minecraft/world/level/chunk/ChunkAccess.java
+@@ -90,21 +_,25 @@
+ 
+     @Override
+     public ca.spottedleaf.moonrise.patches.starlight.light.SWMRNibbleArray[] starlight$getBlockNibbles() {
++        this.pineapple$createSections(); // Pineapple - tall worlds
+         return this.blockNibbles;
+     }
+ 
+     @Override
+     public void starlight$setBlockNibbles(final ca.spottedleaf.moonrise.patches.starlight.light.SWMRNibbleArray[] nibbles) {
++        this.pineapple$createSections(); // Pineapple - tall worlds
+         this.blockNibbles = nibbles;
+     }
+ 
+     @Override
+     public ca.spottedleaf.moonrise.patches.starlight.light.SWMRNibbleArray[] starlight$getSkyNibbles() {
++        this.pineapple$createSections(); // Pineapple - tall worlds
+         return this.skyNibbles;
+     }
+ 
+     @Override
+     public void starlight$setSkyNibbles(final ca.spottedleaf.moonrise.patches.starlight.light.SWMRNibbleArray[] nibbles) {
++        this.pineapple$createSections(); // Pineapple - tall worlds
+         this.skyNibbles = nibbles;
+     }
+ 
+@@ -175,6 +_,11 @@
+             }
+         }
+ 
++        // Pineapple start - tall worlds
++        if (this instanceof ProtoChunk && io.github.maxlananas.pineapple.height.TallChunks.canWaitForSections(levelHeightAccessor, this.sections)) {
++            this.pineapple$sectionFactory = containerFactory;
++        } else {
++        // Pineapple end - tall worlds
+         this.replaceMissingSections(containerFactory, this.sections); // Paper - Anti-Xray - make it a non-static method
+         // Paper start - rewrite chunk system
+         if (!((Object)this instanceof ImposterProtoChunk)) {
+@@ -182,6 +_,7 @@
+             this.starlight$setSkyNibbles(ca.spottedleaf.moonrise.patches.starlight.light.StarLightEngine.getFilledEmptyLight(levelHeightAccessor));
+         }
+         // Paper end - rewrite chunk system
++        } // Pineapple - tall worlds
+         // Paper start - get block chunk optimisation
+         this.minSection = ca.spottedleaf.moonrise.common.util.WorldUtil.getMinSection(levelHeightAccessor);
+         this.maxSection = ca.spottedleaf.moonrise.common.util.WorldUtil.getMaxSection(levelHeightAccessor);
+@@ -238,9 +_,37 @@
+     }
+ 
+     public LevelChunkSection[] getSections() {
++        this.pineapple$createSections(); // Pineapple - tall worlds
+         return this.sections;
+     }
+ 
++    // Pineapple start - tall worlds
++    // Structures are planned many chunks ahead. As long as a chunk only knows its structures, it does not need the hundreds
++    // of sections of a tall world, and neither does a chunk that only wraps another one.
++    private volatile @Nullable PalettedContainerFactory pineapple$sectionFactory;
++
++    public boolean pineapple$hasSections() {
++        return this.pineapple$sectionFactory == null;
++    }
++
++    protected final void pineapple$createSections() {
++        if (this.pineapple$sectionFactory == null) {
++            return;
++        }
++        synchronized (this.sections) {
++            final PalettedContainerFactory containerFactory = this.pineapple$sectionFactory;
++            if (containerFactory != null) {
++                this.replaceMissingSections(containerFactory, this.sections);
++                if (!((Object)this instanceof ImposterProtoChunk)) {
++                    this.blockNibbles = ca.spottedleaf.moonrise.patches.starlight.light.StarLightEngine.getFilledEmptyLight(this.levelHeightAccessor);
++                    this.skyNibbles = ca.spottedleaf.moonrise.patches.starlight.light.StarLightEngine.getFilledEmptyLight(this.levelHeightAccessor);
++                }
++                this.pineapple$sectionFactory = null;
++            }
++        }
++    }
++    // Pineapple end - tall worlds
++
+     public LevelChunkSection getSection(final int sectionIndex) {
+         return this.getSections()[sectionIndex];
+     }
+@@ -425,6 +_,13 @@
+     public abstract TickContainerAccess<Fluid> getFluidTicks();
+ 
+     public void collectBiomesInPalette(final Set<Holder<Biome>> output) {
++        // Pineapple start - tall worlds - all sections that do not exist yet would have this biome
++        final PalettedContainerFactory containerFactory = this.pineapple$sectionFactory;
++        if (containerFactory != null) {
++            output.add(containerFactory.defaultBiome());
++            return;
++        }
++        // Pineapple end - tall worlds
+         for (LevelChunkSection section : this.sections) {
+             section.getBiomes().forEachInPalette(output::add);
+         }
+@@ -556,6 +_,7 @@
+         int sectionY = (quartY >> QuartPos.BITS) - this.minSection;
+         int rel = quartY & QuartPos.MASK;
+ 
++        this.pineapple$createSections(); // Pineapple - tall worlds
+         final LevelChunkSection[] sections = this.sections;
+ 
+         if (sectionY < 0) {
+@@ -577,6 +_,7 @@
+             int quartMaxY = quartMinY + QuartPos.fromBlock(this.getHeight()) - 1;
+             int clampedQuartY = Mth.clamp(quartY, quartMinY, quartMaxY);
+             int sectionIndex = this.getSectionIndex(QuartPos.toBlock(clampedQuartY));
++            this.pineapple$createSections(); // Pineapple - tall worlds
+             this.sections[sectionIndex].setNoiseBiome(quartX & 3, clampedQuartY & 3, quartZ & 3, biome);
+         } catch (Throwable throwable) {
+             CrashReport report = CrashReport.forThrowable(throwable, "Setting biome");
+@@ -588,16 +_,35 @@
+     // CraftBukkit end
+ 
+     public void fillBiomesFromNoise(final BiomeResolver biomeResolver) {
++        // Pineapple start - tall worlds
++        this.pineapple$fillBiomesFromNoise(biomeResolver, this.getHeightAccessorForGeneration().getMinSectionY(), this.getHeightAccessorForGeneration().getMaxSectionY());
++    }
++
++    /**
++     * Fills all biomes, but only asks for those from one section to another. The others are the same as the closest of these.
++     */
++    public void pineapple$fillBiomesFromNoise(final BiomeResolver biomeResolver, final int minSampledSectionY, final int maxSampledSectionY) {
++        // Pineapple end - tall worlds
+         ChunkPos pos = this.getPos();
+         int quartMinX = QuartPos.fromBlock(pos.getMinBlockX());
+         int quartMinZ = QuartPos.fromBlock(pos.getMinBlockZ());
+         LevelHeightAccessor heightAccessor = this.getHeightAccessorForGeneration();
+ 
+-        for (int sectionY = heightAccessor.getMinSectionY(); sectionY <= heightAccessor.getMaxSectionY(); sectionY++) {
++        // Pineapple start - tall worlds
++        for (int sectionY = minSampledSectionY; sectionY <= maxSampledSectionY; sectionY++) {
++            // Pineapple end - tall worlds
+             LevelChunkSection section = this.getSection(this.getSectionIndexFromSectionY(sectionY));
+             int quartMinY = QuartPos.fromSection(sectionY);
+             section.fillBiomesFromNoise(biomeResolver, quartMinX, quartMinY, quartMinZ);
+         }
++        // Pineapple start - tall worlds
++        for (int sectionY = minSampledSectionY - 1; sectionY >= heightAccessor.getMinSectionY(); sectionY--) {
++            this.getSection(this.getSectionIndexFromSectionY(sectionY)).pineapple$copyBiomeLayer(this.getSection(this.getSectionIndexFromSectionY(minSampledSectionY)), 0);
++        }
++        for (int sectionY = maxSampledSectionY + 1; sectionY <= heightAccessor.getMaxSectionY(); sectionY++) {
++            this.getSection(this.getSectionIndexFromSectionY(sectionY)).pineapple$copyBiomeLayer(this.getSection(this.getSectionIndexFromSectionY(maxSampledSectionY)), 3);
++        }
++        // Pineapple end - tall worlds
+     }
+ 
+     public @Nullable BelowZeroRetrogen getBelowZeroRetrogen() {

@@ -1,0 +1,27 @@
+--- a/net/minecraft/world/level/levelgen/densityfunction/SamplerContext.java
++++ b/net/minecraft/world/level/levelgen/densityfunction/SamplerContext.java
+@@ -81,7 +_,7 @@
+         }
+ 
+         long cacheKey = BlockPos.asLong(blockX, blockY, blockZ);
+-        if (cell.valueKey == cacheKey && !Float.isNaN(cell.value)) {
++        if (cell.valueKey == cacheKey && cell.valueY == blockY && !Float.isNaN(cell.value)) { // Pineapple - tall worlds - a packed position only has 12 bits for Y
+             return cell.value;
+         }
+ 
+@@ -94,6 +_,7 @@
+ 
+         float value = input.sampleValue(this, blockX, blockY, blockZ);
+         cell.valueKey = cacheKey;
++        cell.valueY = blockY; // Pineapple - tall worlds
+         cell.value = value;
+         return value;
+     }
+@@ -130,6 +_,7 @@
+         private @Nullable DensityVolume volume;
+         private @Nullable ScopedDensityBuffer buffer;
+         private long valueKey;
++        private int valueY; // Pineapple - tall worlds
+         private float value = Float.NaN;
+     }
+ }

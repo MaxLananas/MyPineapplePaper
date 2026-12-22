@@ -1,0 +1,11 @@
+--- a/net/minecraft/network/protocol/game/ClientboundLightUpdatePacket.java
++++ b/net/minecraft/network/protocol/game/ClientboundLightUpdatePacket.java
+@@ -17,7 +_,7 @@
+         ByteBufCodecs.VAR_INT,
+         ClientboundLightUpdatePacket::z,
+         ClientboundLightUpdatePacketData.STREAM_CODEC,
+-        ClientboundLightUpdatePacket::lightData,
++        packet -> io.github.maxlananas.pineapple.height.HeightWire.lightUpdateToClient(packet.lightData), // Pineapple - tall worlds
+         ClientboundLightUpdatePacket::new
+     );
+ 

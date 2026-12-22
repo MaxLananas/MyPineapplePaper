@@ -1,0 +1,10 @@
+--- a/net/minecraft/server/Main.java
++++ b/net/minecraft/server/Main.java
+@@ -137,6 +_,7 @@
+             org.bukkit.configuration.file.YamlConfiguration bukkitConfiguration = io.papermc.paper.configuration.PaperConfigurations.loadLegacyConfigFile((File) options.valueOf("bukkit-settings"));
+             org.bukkit.configuration.file.YamlConfiguration spigotConfiguration = io.papermc.paper.configuration.PaperConfigurations.loadLegacyConfigFile((File) options.valueOf("spigot-settings"));
+             // Paper end - load config files early for access below if needed
++            io.github.maxlananas.pineapple.height.TallWorlds.load(((File) options.valueOf("paper-settings-directory")).toPath()); // Pineapple - tall worlds
+             if (options.has("initSettings")) { // CraftBukkit
+                 // CraftBukkit start - SPIGOT-5761: Create bukkit.yml and commands.yml if not present
+                 File configFile = (File) options.valueOf("bukkit-settings");

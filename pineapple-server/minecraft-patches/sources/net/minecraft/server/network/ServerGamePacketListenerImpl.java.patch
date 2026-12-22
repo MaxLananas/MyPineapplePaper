@@ -1,0 +1,18 @@
+--- a/net/minecraft/server/network/ServerGamePacketListenerImpl.java
++++ b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
+@@ -395,6 +_,7 @@
+         this.player.zo = this.player.getZ();
+         this.player.doTick();
+         this.player.absSnapTo(this.firstGoodX, this.firstGoodY, this.firstGoodZ, this.player.getYRot(), this.player.getXRot());
++        io.github.maxlananas.pineapple.height.PlayerWindows.update(this.player); // Pineapple - tall worlds
+         this.tickCount++;
+         this.knownMovePacketCount = this.receivedMovePacketCount;
+         if (this.clientIsFloating && !this.player.isSleeping() && !this.player.isPassenger() && !this.player.isDeadOrDying()) {
+@@ -1986,6 +_,7 @@
+         this.lastYRot = this.player.getYRot();
+         this.lastXRot = this.player.getXRot();
+         // CraftBukkit end
++        io.github.maxlananas.pineapple.height.PlayerWindows.update(this.player); // Pineapple - tall worlds
+         this.send(ClientboundPlayerPositionPacket.of(this.awaitingTeleport, destination, relatives));
+     }
+ 

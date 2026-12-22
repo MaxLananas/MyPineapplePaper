@@ -1,0 +1,51 @@
+--- a/ca/spottedleaf/moonrise/patches/chunk_system/player/RegionizedPlayerChunkLoader.java
++++ b/ca/spottedleaf/moonrise/patches/chunk_system/player/RegionizedPlayerChunkLoader.java
+@@ -466,6 +_,32 @@
+             // Paper end - PlayerChunkUnloadEvent
+         }
+ 
++        // Pineapple start - tall worlds
++        /**
++         * Makes the client forget its chunks, except the closest ones, and sends all others again.
++         *
++         * @return the keys of the chunks the client still has, which are now the caller's responsibility
++         */
++        public LongArrayList pineapple$sendAgain(final int keptRadius) {
++            final ChunkPos center = this.player.chunkPosition();
++            final LongArrayList kept = new LongArrayList();
++            for (final long chunk : this.sentChunks.toLongArray()) {
++                final int chunkX = CoordinateUtils.getChunkX(chunk);
++                final int chunkZ = CoordinateUtils.getChunkZ(chunk);
++                if (Math.max(Math.abs(chunkX - center.x()), Math.abs(chunkZ - center.z())) <= keptRadius) {
++                    kept.add(chunk);
++                } else {
++                    this.sendUnloadChunk(chunkX, chunkZ);
++                }
++            }
++            // The next update queues everything the client does not have
++            this.pineapple$updateQueues = true;
++            return kept;
++        }
++
++        private boolean pineapple$updateQueues;
++        // Pineapple end - tall worlds
++
+         private final SingleUserAreaMap<PlayerChunkLoaderData> broadcastMap = new SingleUserAreaMap<>(this) {
+             @Override
+             protected void addCallback(final PlayerChunkLoaderData parameter, final int chunkX, final int chunkZ) {
+@@ -945,6 +_,7 @@
+             final int prevChunkZ = this.lastChunkZ;
+ 
+             if (
++                !this.pineapple$updateQueues && // Pineapple - tall worlds
+                 // has view distance stayed the same?
+                 sendViewDistance == this.lastSendDistance
+                     && loadViewDistance == this.lastLoadDistance
+@@ -960,6 +_,7 @@
+                 // nothing we care about changed, so we're not re-calculating
+                 return;
+             }
++            this.pineapple$updateQueues = false; // Pineapple - tall worlds
+ 
+             // update distance maps
+             this.broadcastMap.update(currentChunkX, currentChunkZ, sendViewDistance + 1);

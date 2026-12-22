@@ -1,0 +1,28 @@
+--- a/net/minecraft/world/level/chunk/ChunkGenerator.java
++++ b/net/minecraft/world/level/chunk/ChunkGenerator.java
+@@ -141,16 +_,23 @@
+         try {
+             Climate.Sampler climateSampler = randomState.createClimateSampler(SamplerContext.builder().enableCaches().useBufferArena(bufferPool).build());
+             ChunkPos pos = protoChunk.getPos();
++            final io.github.maxlananas.pineapple.height.TallChunks.Sections sampled = io.github.maxlananas.pineapple.height.TallChunks.sectionsWithOwnBiomes(this, protoChunk); // Pineapple - tall worlds
+             BiomeResolver biomeResolver = this.biomeSource
+                 .createResolverForChunk(
+                     climateSampler,
+                     QuartPos.fromBlock(pos.getMinBlockX()),
+-                    QuartPos.fromBlock(protoChunk.getMinY()),
++                    QuartPos.fromSection(sampled.min()), // Pineapple - tall worlds
+                     QuartPos.fromBlock(pos.getMinBlockZ()),
+                     QuartPos.fromBlock(16),
+-                    QuartPos.fromBlock(protoChunk.getHeight()),
++                    QuartPos.fromSection(sampled.max() - sampled.min() + 1), // Pineapple - tall worlds
+                     QuartPos.fromBlock(16)
+                 );
++            // Pineapple start - tall worlds
++            if (sampled.min() != protoChunk.getMinSectionY() || sampled.max() != protoChunk.getMaxSectionY()) {
++                protoChunk.pineapple$fillBiomesFromNoise(this.decorateBiomeResolver(blender, protoChunk, biomeResolver), sampled.min(), sampled.max());
++                return;
++            }
++            // Pineapple end - tall worlds
+             protoChunk.fillBiomesFromNoise(this.decorateBiomeResolver(blender, protoChunk, biomeResolver));
+         } finally {
+             // Paper start - optimise chunk generation - use thread local allocator
